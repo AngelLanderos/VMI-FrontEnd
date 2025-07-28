@@ -1,0 +1,80 @@
+<dialog id="my_modal_2" class="modal">
+  <div class="modal-box w-11/12 max-w-5xl">
+    <h3 class="text-lg font-bold ">Información del ticket: <span class="text text-red-300">{{currentTicket().title}}</span></h3>
+    <div>
+      <h4 class="font-bold mt-4">Descripción de la solicitud</h4>
+      <p>{{currentTicket().description}}</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 mt-5">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Solicitante</legend>
+        <input type="textarea" class="input w-full" disabled [value]="currentTicket().createdBy" />
+      </fieldset>
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Area</legend>
+        <input type="textarea" class="input w-full" disabled [value]="currentTicket().area"/>
+      </fieldset>
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Status actual</legend>
+        <input type="textarea" class="input w-full" disabled [value]="currentTicket().status"/>
+      </fieldset>
+    </div>
+
+    @if (comments.length > 0) {
+      <div>
+        Si hay comentarios
+      </div>
+    } @else {
+      <div>
+
+        <h4 class="font-bold mt-4">Sin comentarios disponibles</h4>
+      </div>
+    }
+
+    <form class="grid grid-cols-2 mt-4" [formGroup]="ticketForm">
+      <div>
+        <legend class="fieldset-legend">Prioridad</legend>
+        <select class="select select-bordered w-full max-w-xs" formControlName="priority">
+          <!-- @for (item of priority; track item) {
+          <option [value]="item">{{item}}</option>
+          } -->
+          <option value="" selected>Seleccione la prioridad</option>
+          <option value="low">Baja</option>
+          <option value="medium">Media</option>
+          <option value="high">Alta</option>
+        </select>
+      </div>
+
+      <div>
+        <legend class="fieldset-legend">Responsable</legend>
+
+        <select class="select" formControlName="assignedTo">
+          <option selected>Asignar responsable</option>
+          <option value="Angel">Angel Landeros</option>
+          <option value="Sergio">Sergio Romo </option>
+        </select>
+      </div>
+    </form>
+
+    <fieldset class="fieldset mt-4">
+      <legend class="fieldset-legend">Agregue un comentario </legend>
+      <textarea class="textarea w-full" formControlName="comment"></textarea>
+      <p class="text text-red-400">Opcional*</p>
+    </fieldset>
+
+    <div class="modal-action">
+      <button class="btn btn-active btn-success btn-lg m-1" (click)="updateTicket()">Confirmar actualización</button>
+      <button class="btn btn-active btn-warning btn-lg m-1" >Modificar petición</button>
+      <button class="btn btn-active btn-error btn-lg m-1" onclick="my_modal_3.showModal()">Rechazar ticket</button>
+
+      <form>
+        <button class="btn btn-lg m-1">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+    <delete-ticket></delete-ticket>
+
+</dialog>
+

@@ -1,0 +1,42 @@
+
+<dialog id="my_modal_1" class="modal">
+  <div class="modal-box w-11/12 max-w-5xl">
+    <h3 class="text-lg font-bold">Información del ticket</h3>
+    <p class="py-4">Ingrese la siguiente información para completar la solicitud</p>
+
+    <form action="" [formGroup]="ticketForm">
+       <div>
+       <fieldset class="fieldset">
+        <legend class="fieldset-legend">Titulo del ticket</legend>
+        <input type="textarea" class="input w-full" formControlName="title"/>
+      </fieldset>
+    </div>
+    <div>
+       <fieldset class="fieldset">
+        <legend class="fieldset-legend">Descripción de la solicitud</legend>
+       <textarea class="textarea w-full" formControlName="description"></textarea>
+       <p class="text text-red-400">Sea lo más claro y específico posible</p>
+      </fieldset>
+    </div>
+
+    <div class="grid grid-cols-2">
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Solicitante</legend>
+        <input type="textarea" class="input input-lg" placeholder="Type here" disabled [value]="userRequesting"/>
+      </fieldset>
+      <fieldset class="fieldset">
+        <legend class="fieldset-legend">Area</legend>
+        <input type="textarea" class="input input-lg" placeholder="Type here" disabled value="Desarrollo" [value]="userArea"/>
+      </fieldset>
+    </div>
+    </form>
+
+    <div class="modal-action">
+      <button class="btn btn-neutral btn-lg m-1" (click)="createTicket()">Crear solicitud</button>
+
+      <form>
+        <button class="btn btn-lg m-1" >Cancelar</button>
+      </form>
+    </div>
+  </div>
+</dialog>

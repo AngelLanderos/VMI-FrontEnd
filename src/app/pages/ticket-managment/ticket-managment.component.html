@@ -1,0 +1,30 @@
+<div class="m-4">
+
+  <ticket-stats></ticket-stats>
+
+</div>
+
+<div class="w-full ml-5 justify-items-center">
+      <select class="select m-2 m-2">
+    <option disabled selected>Seleccione un estatus</option>
+    <option>Open</option>
+    <option>In progress</option>
+    <option>Resolved</option>
+    <option>Closed</option>
+  </select>
+
+    <select class="select m-2">
+    <option disabled selected>Seleccione una prioridad</option>
+    <option>Low</option>
+    <option>Meduim</option>
+    <option>High</option>
+  </select>
+
+</div>
+
+<div class="pl-5 pr-55">
+
+
+  <ticket-table [tableData]="ticketData()"></ticket-table>
+
+</div>

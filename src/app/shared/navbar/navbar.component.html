@@ -1,0 +1,48 @@
+<!-- Navigation Toggle -->
+<div class="lg:hidden py-16 text-center">
+  <button type="button"
+    class="py-2 px-3 inline-flex justify-center items-center gap-x-2 text-start bg-gray-800 border border-gray-800 text-white text-sm font-medium rounded-lg shadow-2xs align-middle hover:bg-gray-950 focus:outline-hidden focus:bg-gray-900"
+    aria-haspopup="dialog" aria-expanded="false" aria-controls="hs-sidebar-header" aria-label="Toggle navigation"
+    data-hs-overlay="#hs-sidebar-header">
+    Open
+  </button>
+</div>
+<!-- End Navigation Toggle -->
+
+<!-- Sidebar -->
+<div id="hs-sidebar-header" class="hs-overlay [--auto-close:lg] lg:block lg:translate-x-0 lg:end-auto lg:bottom-0 w-50
+hs-overlay-open:translate-x-0
+-translate-x-full
+transition-all duration-300 transform
+h-full
+hidden
+fixed top-0 start-0 bottom-0 z-60
+bg-slate-200 border-e border-gray-200" role="dialog" tabindex="-1" aria-label="Sidebar">
+  <div class="relative flex flex-col h-full max-h-full ">
+    <!-- Header -->
+    <sidebar-header></sidebar-header>
+    <!-- End Header -->
+
+    <!-- Body -->
+    <nav
+      class="h-full overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-gray-300">
+      <div class="hs-accordion-group pb-0 px-2 pt-2 w-full flex flex-col flex-wrap" data-hs-accordion-always-open>
+        <ul class="space-y-1">
+
+          @for (route of routes; track $index) {
+
+            <sidebar-item [linkInfo]="route"></sidebar-item>
+
+          }
+
+        <button class="btn btn-secondary btn-lg mt-4" onclick="my_modal_1.showModal()">Crear nuevo ticket</button>
+        <!-- <button class="btn btn-secondary btn-lg mt-4" (click)="test()">Crear nuevo ticket</button> -->
+        <new-ticket></new-ticket>
+
+        </ul>
+      </div>
+    </nav>
+    <!-- End Body -->
+  </div>
+</div>
+<!-- End Sidebar -->
