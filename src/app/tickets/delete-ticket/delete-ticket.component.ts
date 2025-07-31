@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -8,19 +8,28 @@ import Swal from 'sweetalert2';
 })
 export class DeleteTicketComponent {
 
+  cancelationComment = signal<String>('')
+
   deniedTicket(){
-Swal.fire({
+
+  Swal.fire({
   title: "Confirmación de eliminación",
   icon: 'warning',
   text: '¿Esta seguro que quiere descartar este ticket?',
   target: document.getElementById('my_modal_3')!,
   showCancelButton: true,
-  confirmButtonColor: '#fb2c36',
+   confirmButtonColor: '#f85956ff',
   cancelButtonColor: '#a1a1a1',
   confirmButtonText: "Descartar",
   cancelButtonText: 'Cancelar'
-  })
+  });
+
+
+
+
 
   }
+
+
 
  }

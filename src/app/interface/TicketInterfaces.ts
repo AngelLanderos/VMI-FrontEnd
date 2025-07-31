@@ -15,3 +15,17 @@ export interface RouteInfo {
   path: string;
   title: string;
 };
+
+
+export interface newTicketParams {
+  newPriority: string;
+  newComment: string;
+  newStatus: string;
+  newResponsable: string;
+  descripctionFilter: string;
+}
+
+export interface loginResponse {
+  message: string;
+  token: string;
+};

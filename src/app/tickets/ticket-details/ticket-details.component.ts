@@ -1,16 +1,18 @@
 import {
   Component,
+  effect,
   ElementRef,
   inject,
   input,
   signal,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TicketsService } from '../../services/tickets.service';
-import { Ticket } from '../../interface/TicketInterfaces';
+import { newTicketParams, Ticket } from '../../interface/TicketInterfaces';
 import { CommonModule } from '@angular/common';
 import { DeleteTicketComponent } from '../delete-ticket/delete-ticket.component';
+import Swal from 'sweetalert2'
 
 @Component({
   selector: 'ticket-details',
@@ -18,7 +20,9 @@ import { DeleteTicketComponent } from '../delete-ticket/delete-ticket.component'
   templateUrl: './ticket-details.component.html',
 })
 export class TicketDetailsComponent {
+
   currentTicket = input.required<Ticket>();
+
   status: string[] = [
     'Open',
     'In Progress',
@@ -31,6 +35,14 @@ export class TicketDetailsComponent {
   // comments: string[] = ['','','','','','','','',''];
   comments: string[] = [];
   isDeletingComment = signal<boolean>(false);
+  canCompleteTicket = signal<boolean>(false);
+
+
+  canCompleteTicketEffect = effect(() => {
+    if(this.currentTicket().status === 'On Progress'){
+      this.canCompleteTicket.set(true);
+    }
+  });
 
   private ticketService = inject(TicketsService);
   private fb = inject(FormBuilder);
@@ -41,15 +53,13 @@ export class TicketDetailsComponent {
   @ViewChild('modalRef') modalRef!: ElementRef<HTMLDialogElement>;
 
   ngOnInit() {
-    console.log(this.currentTicket());
+
   }
 
   ticketForm = this.fb.group({
-    title: [''],
-    description: [''],
-    priority: [''],
-    assignedTo: [''],
-    comment: ['']
+    priority: ['', Validators.required],
+    assignedTo: ['', Validators.required],
+    comment: ['', [Validators.required, Validators.minLength(10)]],
   });
 
   openModal() {
@@ -61,43 +71,69 @@ export class TicketDetailsComponent {
   }
 
   updateTicket() {
-    // Swal.fire({
-    //   title: 'Creación de nueva solicitud',
-    //   text: '¿Está seguro que quiere crear una nueva solicitud?',
-    //   icon: 'info',
-    //   showCancelButton: true,
-    //   confirmButtonColor: 'black',
-    //   confirmButtonText: 'Confirmar',
-    //   cancelButtonText: 'Cancelar'
-    // }).then(result => {
-    //   if (result.isConfirmed) {
 
-    //   }
-    // });
-    console.log(this.ticketForm.value);
+    let newStatus : string,notificationText : string, params : newTicketParams;
 
-    const newTicket: Ticket = {
-      title: this.ticketForm.controls['title'].value ?? '',
-      description: this.ticketForm.controls['description'].value ?? '',
-      status: 'Open',
-      priority: 'Unassigned',
-      createdBy: this.userRequesting,
-      assignedTo: 'Pending',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      comments: [],
-      area: this.userArea,
-    };
+      if (this.canCompleteTicket()) {
+        newStatus = 'Resolved';
+        notificationText = '¿Está seguro que quiere completar la solicitud?';
 
-    this.ticketService.createNewTicket(newTicket).subscribe({
-      next: (res) => {
-        console.log(res);
-      },
-      error: (error) => {
-        console.log(error);
-      },
+        params = {
+          newPriority: this.currentTicket().priority,
+          newComment: this.ticketForm.controls['comment'].value!,
+          newStatus,
+          newResponsable: this.currentTicket().assignedTo,
+          descripctionFilter: this.currentTicket().description
+        };
+
+      } else {
+        newStatus = 'On Progress';
+        notificationText = '¿Está seguro que quiere modificar la solicitud?';
+
+        params = {
+          newPriority: this.ticketForm.controls['priority'].value!,
+          newComment: this.ticketForm.controls['comment'].value!,
+          newStatus,
+          newResponsable: this.ticketForm.controls['assignedTo'].value!,
+          descripctionFilter: this.currentTicket().description
+        };
+      }
+
+    Swal.fire({
+      title: 'Actualización de solicitud',
+      target: document.getElementById('my_modal_2')!,
+      text: notificationText,
+      icon: 'info',
+      showCancelButton: true,
+      confirmButtonColor: 'black',
+      confirmButtonText: 'Confirmar',
+      cancelButtonText: 'Cancelar',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        //TODO: Actualizar estatus, comentario, prioridad, responsable, updatedAt
+
+        this.ticketService.updateTicket(params).subscribe({
+          next: (res) => {
+            Swal.fire({
+              title: 'Ticket actualizado correctamente',
+              target: document.getElementById('my_modal_2')!,
+              icon: 'success',
+              timer: 3000
+            }).then(
+              (res) => {
+
+                window.location.reload();
+              }
+            )
+          },
+          error: (error) => {
+            console.log(error);
+          }
+
+        })
+
+        console.log({ params });
+      }
     });
-
-    console.log({ newTicket });
   }
 }

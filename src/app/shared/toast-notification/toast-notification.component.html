@@ -1,0 +1,11 @@
+<div
+  class="toast toast-top toast-end"
+  [ngClass]="{
+    'animate-fade-in': isVisible(),
+    'animate-fade-out': !isVisible()
+  }"
+>
+  <div class="alert alert-success shadow-lg">
+    <span>{{ message() }}</span>
+  </div>
+</div>

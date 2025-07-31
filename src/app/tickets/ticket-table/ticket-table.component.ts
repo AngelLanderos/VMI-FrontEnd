@@ -28,7 +28,7 @@ export class TicketTableComponent {
   });
 
   ngOnInit(){
-    this.ticketService.getTickets().subscribe({
+    this.ticketService.getTickets({}).subscribe({
       next: res => {
         this.tickets.set(res);
       }
