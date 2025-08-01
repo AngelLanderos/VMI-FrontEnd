@@ -26,7 +26,6 @@ export class TicketManagmentComponent {
   currentPriorityFilter = signal('');
   tickets = signal<Ticket[]>([]);
 
-
   ngOnInit(){
     this.ticketService.getTickets(TicketUtilites.switchTicketFilter(this.userInformation().rol,this.userInformation().username, this.userInformation().area)).subscribe({
       next: res => {

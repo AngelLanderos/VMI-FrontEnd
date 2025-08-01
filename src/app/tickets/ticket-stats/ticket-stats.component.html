@@ -15,7 +15,9 @@
       <div class="stat-desc">Tickets en espera de respuesta</div>
     </div>
 
-    <div class="stat">
+
+    @if (!isUser()) {
+       <div class="stat" >
     <div class="stat-figure text-secondary">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -35,5 +37,7 @@
     <div class="stat-value text-secondary">43</div>
     <div class="stat-desc">Tickes solucionados y cerrados</div>
   </div>
+    }
+
 
   </div>

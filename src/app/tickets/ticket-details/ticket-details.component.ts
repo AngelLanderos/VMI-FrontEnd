@@ -41,7 +41,7 @@ export class TicketDetailsComponent {
   isDeletingComment = signal<boolean>(false);
   canCompleteTicket = signal<boolean>(false);
 
-  isUser = computed(() =>
+ isUser = computed(() =>
     this.userInformation().rol === 'user' ? true : false
   )
 
