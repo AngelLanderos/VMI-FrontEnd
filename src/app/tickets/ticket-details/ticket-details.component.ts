@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   effect,
   ElementRef,
   inject,
@@ -9,10 +10,11 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TicketsService } from '../../services/tickets.service';
-import { newTicketParams, Ticket } from '../../interface/TicketInterfaces';
+import { newTicketParams, Ticket, User } from '../../interface/TicketInterfaces';
 import { CommonModule } from '@angular/common';
 import { DeleteTicketComponent } from '../delete-ticket/delete-ticket.component';
 import Swal from 'sweetalert2'
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'ticket-details',
@@ -22,6 +24,8 @@ import Swal from 'sweetalert2'
 export class TicketDetailsComponent {
 
   currentTicket = input.required<Ticket>();
+  authService = inject(AuthService);
+    userInformation = signal<User>(this.authService.getUserInfo());
 
   status: string[] = [
     'Open',
@@ -37,9 +41,12 @@ export class TicketDetailsComponent {
   isDeletingComment = signal<boolean>(false);
   canCompleteTicket = signal<boolean>(false);
 
+  isUser = computed(() =>
+    this.userInformation().rol === 'user' ? true : false
+  )
 
   canCompleteTicketEffect = effect(() => {
-    if(this.currentTicket().status === 'On Progress'){
+    if(this.currentTicket().status === 'On Progress' && !this.isUser()){
       this.canCompleteTicket.set(true);
     }
   });
@@ -47,8 +54,7 @@ export class TicketDetailsComponent {
   private ticketService = inject(TicketsService);
   private fb = inject(FormBuilder);
 
-  userRequesting: string = 'Lorena';
-  userArea: string = 'Calidad';
+
 
   @ViewChild('modalRef') modalRef!: ElementRef<HTMLDialogElement>;
 

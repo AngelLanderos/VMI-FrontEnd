@@ -1,8 +1,8 @@
-
-import { Component, ViewChild,ElementRef, inject } from '@angular/core';
+import { Component, ViewChild, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Ticket } from '../../interface/TicketInterfaces';
-import Swal from 'sweetalert2'
+import { Ticket, User } from '../../interface/TicketInterfaces';
+import Swal from 'sweetalert2';
+import { AuthService } from '../../services/auth.service';
 import { TicketsService } from '../../services/tickets.service';
 
 @Component({
@@ -12,7 +12,11 @@ import { TicketsService } from '../../services/tickets.service';
 })
 export class NewTicketComponent {
   private ticketService = inject(TicketsService);
+  private authService = inject(AuthService);
   private fb = inject(FormBuilder);
+
+  userInformation = signal<User>(this.authService.getUserInfo());
+
 
   userRequesting: string = 'Monse';
   userArea: string = 'Ventas';
@@ -45,42 +49,37 @@ export class NewTicketComponent {
       cancelButtonText: 'Cancelar',
     }).then((result) => {
       if (result.isConfirmed) {
-          const newTicket: Ticket = {
-      title: this.ticketForm.controls['title'].value ?? '',
-      description: this.ticketForm.controls['description'].value ?? '',
-      status: 'Open',
-      priority: 'Unassigned',
-      createdBy: this.userRequesting,
-      assignedTo: 'Pending',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      comments: [],
-      area: this.userArea,
-    };
+        const newTicket: Ticket = {
+          title: this.ticketForm.controls['title'].value ?? '',
+          description: this.ticketForm.controls['description'].value ?? '',
+          status: 'Open',
+          priority: 'Unassigned',
+          createdBy: this.userRequesting,
+          assignedTo: 'Pending',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          comments: [],
+          area: this.userArea,
+        };
 
-    this.ticketService.createNewTicket(newTicket).subscribe({
-      next: (res) => {
-        console.log(res);
-        Swal.fire({
-          title: 'Ticket creado con exito',
-          target: document.getElementById('my_modal_1')!,
-          icon: 'success'
-        }).then((action) => {
-          if(action.isConfirmed){
-            window.location.reload();
-          }
+        this.ticketService.createNewTicket(newTicket).subscribe({
+          next: (res) => {
+            console.log(res);
+            Swal.fire({
+              title: 'Ticket creado con exito',
+              target: document.getElementById('my_modal_1')!,
+              icon: 'success',
+            }).then((action) => {
+              if (action.isConfirmed) {
+                window.location.reload();
+              }
+            });
+          },
+          error: (error) => {
+            console.log(error);
+          },
         });
-
-
-      },
-      error: (error) => {
-        console.log(error);
-      },
-    });
-
       }
     });
-
-
   }
 }

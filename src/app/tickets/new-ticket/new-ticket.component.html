@@ -22,11 +22,11 @@
     <div class="grid grid-cols-2">
       <fieldset class="fieldset">
         <legend class="fieldset-legend">Solicitante</legend>
-        <input type="textarea" class="input input-lg" placeholder="Type here" disabled [value]="userRequesting"/>
+        <input type="textarea" class="input input-lg" placeholder="Type here" disabled [value]="userInformation().username"/>
       </fieldset>
       <fieldset class="fieldset">
         <legend class="fieldset-legend">Area</legend>
-        <input type="textarea" class="input input-lg" placeholder="Type here" disabled value="Desarrollo" [value]="userArea"/>
+        <input type="textarea" class="input input-lg" placeholder="Type here" disabled value="Desarrollo" [value]="userInformation().area"/>
       </fieldset>
     </div>
     </form>

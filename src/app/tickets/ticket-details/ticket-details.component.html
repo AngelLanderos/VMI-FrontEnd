@@ -28,8 +28,6 @@
     </div>
     } @else {
     <div>
-
-      
       <h4 class="font-bold mt-4">Sin comentarios disponibles</h4>
     </div>
     }
@@ -42,65 +40,74 @@
           <legend class="fieldset-legend">Prioridad</legend>
           <input class="input" disabled [value]="currentTicket().priority" />
         </fieldset>
+        }
 
+        @if (isUser()) {
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Prioridad</legend>
+          <input class="input" disabled [value]="currentTicket().priority" />
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Responsable</legend>
+          <input class="input" disabled [value]="currentTicket().assignedTo" />
+        </fieldset>
         } @else {
         <div>
           <legend class="fieldset-legend">Prioridad</legend>
           <select class="select select-bordered w-full max-w-xs" formControlName="priority">
             <!-- @for (item of priority; track item) {
-              <option [value]="item">{{item}}</option>
-              } -->
+                <option [value]="item">{{item}}</option>
+                } -->
             <option value="" selected>Seleccione la prioridad</option>
             <option value="low">Baja</option>
             <option value="medium">Media</option>
             <option value="high">Alta</option>
           </select>
         </div>
-
-        }
-
-
-        @if (this.canCompleteTicket()) {
-        <fieldset class="fieldset">
-          <legend class="fieldset-legend">Responsable</legend>
-          <input class="input w-full" disabled [value]="currentTicket().assignedTo" />
-        </fieldset>
-
-        } @else {
         <div>
           <legend class="fieldset-legend">Responsable</legend>
-
-          <select class="select" formControlName="assignedTo">
-            <option value="" disabled>Asignar responsable</option>
-            <option value="Angel">Angel Landeros</option>
-            <option value="Sergio">Sergio Romo </option>
+          <select class="select select-bordered w-full max-w-xs" formControlName="assignedTo">
+            <!-- @for (item of priority; track item) {
+                <option [value]="item">{{item}}</option>
+                } -->
+            <option value="" selected>Seleccione un responsable</option>
+            <option value="low">Angel Landeros</option>
+            <option value="medium">Sergio Romo</option>
           </select>
         </div>
-
         }
 
       </div>
 
+      @if (!isUser()) {
       <fieldset class="fieldset mt-4">
         <legend class="fieldset-legend">Agregue un comentario </legend>
         <textarea class="textarea w-full" formControlName="comment"></textarea>
         <p class="text text-red-400">Opcional*</p>
       </fieldset>
+      }
+
     </form>
 
 
     <div class="modal-action">
 
-      @if (this.canCompleteTicket()) {
-      <button class="btn btn-active btn-success btn-lg m-1" (click)="updateTicket()" [disabled]="!ticketForm.controls['comment'].valid">Completar ticket</button>
-      } @else {
-      <button class="btn btn-active btn-success btn-lg m-1" (click)="updateTicket()" [disabled]="!ticketForm.valid">Confirmar actualización</button>
+
+      @if (this.canCompleteTicket() ) {
+      <button class="btn btn-active btn-success btn-lg m-1" (click)="updateTicket()"
+        [disabled]="!ticketForm.controls['comment'].valid">Completar ticket</button>
+      } @else if (!isUser()) {
+      <button class="btn btn-active btn-success btn-lg m-1" (click)="updateTicket()"
+        [disabled]="!ticketForm.valid">Confirmar actualización</button>
       }
 
       <!-- <button class="btn btn-active btn-warning btn-lg m-1" >Modificar petición</button> -->
+      @if (!isUser()) {
       <button class="btn btn-active btn-error btn-lg m-1" onclick="my_modal_3.showModal()">Rechazar ticket</button>
+      }
 
       <form>
+
         <button class="btn btn-lg m-1">Cancelar</button>
       </form>
     </div>

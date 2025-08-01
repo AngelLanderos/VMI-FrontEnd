@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { SidebarHeaderComponent } from './sidebar-header/sidebar-header.component';
 import { SidebarItemComponent } from './sidebar-item/sidebar-item.component';
 import { RouteInfo } from '../../interface/TicketInterfaces';
@@ -15,6 +15,7 @@ import Swal from 'sweetalert2'
 
 export class NavbarComponent {
 
+  currentUserName = input.required();
   router = inject(Router);
 
   routes : RouteInfo[] = [

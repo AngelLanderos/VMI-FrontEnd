@@ -25,7 +25,9 @@ export class DashboardComponent {
       this.showNotification.set(false);
     },3000);
 
-  }
+  };
+
+  
 
 
 }

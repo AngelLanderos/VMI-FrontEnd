@@ -28,4 +28,12 @@ export interface newTicketParams {
 export interface loginResponse {
   message: string;
   token: string;
+  userFind: User;
 };
+
+export interface User {
+  username: string;
+  email: string;
+  rol: string;
+  area: string;
+}

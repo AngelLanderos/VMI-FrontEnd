@@ -13,7 +13,6 @@ export class TicketTableComponent {
 
   ticketService = inject(TicketsService);
   tableData = input.required<Ticket[]>();
-  tickets = signal<Ticket[]>([]);
   currentTicket = signal<Ticket>({
     title: '',
     description: '',
@@ -27,13 +26,6 @@ export class TicketTableComponent {
     area: ''
   });
 
-  ngOnInit(){
-    this.ticketService.getTickets({}).subscribe({
-      next: res => {
-        this.tickets.set(res);
-      }
-    })
-  }
 
 
 }

@@ -20,7 +20,7 @@ fixed top-0 start-0 bottom-0 z-60
 bg-slate-200 border-e border-gray-200" role="dialog" tabindex="-1" aria-label="Sidebar">
   <div class="relative flex flex-col h-full max-h-full ">
     <!-- Header -->
-    <sidebar-header></sidebar-header>
+    <sidebar-header [currentUserName]="currentUserName()"></sidebar-header>
     <!-- End Header -->
 
     <!-- Body -->
@@ -46,6 +46,7 @@ bg-slate-200 border-e border-gray-200" role="dialog" tabindex="-1" aria-label="S
         </ul>
       </div>
     </nav>
+
     <!-- End Body -->
   </div>
 </div>

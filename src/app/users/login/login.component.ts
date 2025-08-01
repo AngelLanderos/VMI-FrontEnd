@@ -31,15 +31,15 @@ export class LoginComponent {
 
     this.authService.login(trimUserName!, this.loginForm.controls['password'].value ?? '').subscribe({
       next: (res) => {
-        console.log(res.message);
+        console.log({res});
         localStorage.setItem('token',res.token);
         localStorage.setItem('username',trimUserName);
-        this.router.navigate(['/dashboard'])
-        // this.toastr.success('Exito');
-
+        localStorage.setItem('rol',res.userFind.rol);
+        localStorage.setItem('area',res.userFind.area);
+        this.router.navigate(['/dashboard']);
       },
       error: (error) => {
-
+        throw new Error(error)
       }
     })
   }
