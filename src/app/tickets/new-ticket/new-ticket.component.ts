@@ -1,9 +1,11 @@
 import { Component, ViewChild, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Ticket, User } from '../../interface/TicketInterfaces';
-import Swal from 'sweetalert2';
+
 import { AuthService } from '../../services/auth.service';
 import { TicketsService } from '../../services/tickets.service';
+
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'new-ticket',
@@ -17,15 +19,11 @@ export class NewTicketComponent {
 
   userInformation = signal<User>(this.authService.getUserInfo());
 
-
-  userRequesting: string = 'Monse';
-  userArea: string = 'Ventas';
-
   @ViewChild('modalRef') modalRef!: ElementRef<HTMLDialogElement>;
 
   ticketForm = this.fb.group({
-    title: [''],
-    description: [''],
+    title: ['',[Validators.required]],
+    description: ['',[Validators.required, Validators.minLength(10)]],
   });
 
   openModal() {
@@ -37,6 +35,7 @@ export class NewTicketComponent {
   }
 
   createTicket() {
+
     Swal.fire({
       title: 'Creación de nueva solicitud',
       target: document.getElementById('my_modal_1')!,
@@ -54,12 +53,12 @@ export class NewTicketComponent {
           description: this.ticketForm.controls['description'].value ?? '',
           status: 'Open',
           priority: 'Unassigned',
-          createdBy: this.userRequesting,
+          createdBy: this.userInformation().username,
           assignedTo: 'Pending',
           createdAt: new Date(),
           updatedAt: new Date(),
           comments: [],
-          area: this.userArea,
+          area: this.userInformation().area,
         };
 
         this.ticketService.createNewTicket(newTicket).subscribe({
@@ -69,6 +68,8 @@ export class NewTicketComponent {
               title: 'Ticket creado con exito',
               target: document.getElementById('my_modal_1')!,
               icon: 'success',
+              confirmButtonColor: 'green',
+              confirmButtonText: 'Entendido'
             }).then((action) => {
               if (action.isConfirmed) {
                 window.location.reload();

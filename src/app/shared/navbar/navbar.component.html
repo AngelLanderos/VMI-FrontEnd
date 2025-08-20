@@ -17,7 +17,7 @@ transition-all duration-300 transform
 h-full
 hidden
 fixed top-0 start-0 bottom-0 z-60
-bg-slate-200 border-e border-gray-200" role="dialog" tabindex="-1" aria-label="Sidebar">
+bg-zinc-900 border-e border-gray-200" role="dialog" tabindex="-1" aria-label="Sidebar">
   <div class="relative flex flex-col h-full max-h-full ">
     <!-- Header -->
     <sidebar-header [currentUserName]="currentUserName()"></sidebar-header>
@@ -39,7 +39,7 @@ bg-slate-200 border-e border-gray-200" role="dialog" tabindex="-1" aria-label="S
         <!-- <button class="btn btn-secondary btn-lg mt-4" (click)="test()">Crear nuevo ticket</button> -->
         <new-ticket></new-ticket>
 
-        <button class="btn bg-red-300 btn-lg mt-60 hover:bg-red-400" (click)="logOut()">
+        <button class="btn bg-red-700 btn-lg mt-60 hover:bg-red-800 text-stone-50 border-red-600" (click)="logOut()">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.496 21H6.5c-1.105 0-2-1.151-2-2.571V5.57c0-1.419.895-2.57 2-2.57h7M16 15.5l3.5-3.5L16 8.5m-6.5 3.496h10"/></svg>
           Cerrar Sesión
         </button>

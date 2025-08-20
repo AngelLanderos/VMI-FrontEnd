@@ -7,7 +7,7 @@
 
         <th>
 
-  <span>Título del ticket
+          <span>Título del ticket
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
               <path fill="currentColor"
                 d="M12.5 2A2.5 2.5 0 0 1 15 4.5v10a.5.5 0 0 1-.686.464l-2.31-.926l-2.31.926a.5.5 0 0 1-.28.027l-.092-.027l-2.31-.926l-2.31.926a.5.5 0 0 1-.678-.378l-.007-.086V7.36l-.985-.328l-2.33.932a.5.5 0 0 1-.678-.378L.017 7.5v-3a2.5 2.5 0 0 1 2.5-2.5h10zm0 1h-8l.019.024c.303.413.482.923.482 1.48v9.26l1.81-.725a.5.5 0 0 1 .28-.027l.091.027l2.31.925l2.32-.925a.5.5 0 0 1 .28-.027l.092.027l1.81.725v-9.26c0-.78-.595-1.42-1.36-1.49l-.144-.007zm-3 6a.5.5 0 0 1 0 1h-3a.5.5 0 0 1 0-1zm3-2a.5.5 0 0 1 0 1h-6a.5.5 0 0 1 0-1zm-10-4l-.144.007a1.503 1.503 0 0 0-1.36 1.49v2.26l1.81-.725a.5.5 0 0 1 .258-.03l.086.02l.842.28v-1.81c0-.78-.595-1.42-1.36-1.49l-.144-.007zm10 2a.5.5 0 0 1 0 1h-6a.5.5 0 0 1 0-1z" />
@@ -43,16 +43,23 @@
           </svg>
         </th>
         <th>Detalles
-          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+          <!-- <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
             <path fill="currentColor" d="M16 20h14v2H16zm0 4h14v2H16zm0 4h7v2h-7z" />
             <path fill="currentColor"
               d="M14 26H4V6h7.17l3.42 3.41l.58.59H28v8h2v-8a2 2 0 0 0-2-2H16l-3.41-3.41A2 2 0 0 0 11.17 4H4a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h10Z" />
-          </svg>
+          </svg> -->
         </th>
       </tr>
     </thead>
     <tbody>
 
+      @if (tableData().length === 0) {
+      <tr>
+        <td>
+          <h3 class="text font-bold text-xl mt-5 mb-5 justify-self-center">Sin coincidencias</h3>
+        </td>
+      </tr>
+      }
       @for (ticket of tableData(); track $index) {
 
       <tr>
@@ -71,37 +78,47 @@
           <!-- <span class="badge badge-ghost badge-sm">Desktop Support Technician</span> -->
         </td>
         <td>
-          <span class="badge badge-soft badge-error">{{ticket.status}}</span>
+          <span class="badge badge-soft text-white" [style.background]="ticket.status | ColorStatus">{{ticket.status |
+            TextStatus}}</span>
+          <!-- <span class="badge badge-soft badge-error">{{ticket.status}}</span> -->
         </td>
         <th>
-          <button class="btn btn-ghost btn-xs">{{ticket.priority}}</button>
+          <button class="btn btn-ghost btn-sm" [style.color]="ticket.priority | ColorTextPriority">{{ticket.priority |
+            TextPriority}}</button>
+          <!-- <button class="btn btn-ghost btn-xs">{{ticket.priority}}</button> -->
         </th>
         <td>
           <div class="flex items-center gap-3">
-
             <div>
               <div class="font-bold">{{ticket.createdBy}}</div>
-              <div class="text-xs badge badge-ghost badge-xl" >{{ticket.area}}</div>
+              <div class="text-xs badge badge-ghost badge-xl">{{ticket.area}}</div>
             </div>
           </div>
         </td>
 
-          <td>
+        <td>
           <div class="flex items-center gap-3">
 
             <div>
-                <button class="btn btn-secondary btn-active" onclick="my_modal_2.showModal('hola')" (click)="currentTicket.set(ticket)" >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></g></svg>
-                </button>
+              <button class="hover:bg-stone-200 rounded-lg" onclick="my_modal_2.showModal('hola')"
+                (click)="currentTicket.set(ticket)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24">
+                  <g fill="none" stroke="#2c4bdb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                    <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                    <path
+                      d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+                  </g>
+                </svg> </button>
+
             </div>
           </div>
         </td>
 
       </tr>
 
-    }
+      }
 
-    <ticket-details [currentTicket]="currentTicket()" ></ticket-details>
+      <ticket-details [currentTicket]="currentTicket()"></ticket-details>
 
     </tbody>
 

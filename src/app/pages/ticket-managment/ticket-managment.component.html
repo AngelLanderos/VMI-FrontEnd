@@ -1,34 +1,33 @@
 <div class="m-4 flex">
 
   <div>
-    <ticket-stats></ticket-stats>
+    <ticket-stats [closedTickets]="closedTickets()" [openTickets]="openTickets()"></ticket-stats>
   </div>
-
-
 
 </div>
 
 <div class="w-full ml-5 justify-items-center">
-      <select class="select m-2 m-2">
-    <option disabled selected>Seleccione un estatus</option>
-    <option>Open</option>
-    <option>In progress</option>
-    <option>Resolved</option>
-    <option>Closed</option>
+  <select class="select m-2 m-2" (change)="this.currentStatusFilter.set(status.value)" #status>
+    <option value="" selected>Seleccione un estatus</option>
+    <option value="Open">Abierto</option>
+    <option value="In Progress">En progreso</option>
+    <option value="Resolved">Resuelo</option>
+    <option value="Closed">Cerrado</option>
+    <option value="Rejected">Rechazado</option>
+    <option value="Canceled">Cancelado</option>
+    <option value="On rework">En retrabrajo</option>
   </select>
 
-    <select class="select m-2">
-    <option disabled selected>Seleccione una prioridad</option>
-    <option>Low</option>
-    <option>Meduim</option>
-    <option>High</option>
+  <select class="select m-2" (change)="this.currentPriorityFilter.set(priority.value)" #priority>
+    <option value="" selected>Seleccione una prioridad</option>
+    <option value="Unassigned">Sin asignar</option>
+    <option value="low">Baja</option>
+    <option value="meduim">Media</option>
+    <option value="high">Alta</option>
   </select>
-
 </div>
 
 <div class="pl-5 pr-55">
-
-
-  <ticket-table [tableData]="tickets()"></ticket-table>
-
+  <!-- <ticket-table [tableData]="tickets()"></ticket-table> -->
+  <ticket-table [tableData]="tickets() | FilterTable:currentStatusFilter():currentPriorityFilter()"></ticket-table>
 </div>

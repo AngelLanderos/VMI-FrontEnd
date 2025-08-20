@@ -11,7 +11,7 @@
 
       </div>
       <div class="stat-title">Tickets abiertos</div>
-      <div class="stat-value text-red-400">24</div>
+      <div class="stat-value text-red-400">{{this.openTickets()}}</div>
       <div class="stat-desc">Tickets en espera de respuesta</div>
     </div>
 
@@ -34,10 +34,10 @@
       </svg>
     </div>
     <div class="stat-title">Tickets cerrados</div>
-    <div class="stat-value text-secondary">43</div>
+    <div class="stat-value text-secondary">{{this.closedTickets()}}</div>
     <div class="stat-desc">Tickes solucionados y cerrados</div>
   </div>
-    }
+  }
 
 
   </div>

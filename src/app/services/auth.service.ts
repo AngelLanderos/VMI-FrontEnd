@@ -10,24 +10,48 @@ import { loginResponse, User } from '../interface/TicketInterfaces';
 
 export class AuthService {
 
-  http = inject(HttpClient);
-  apiURL = 'http://localhost:3000/auth';
+  private http = inject(HttpClient);
+  private apiURL = 'http://localhost:3000/auth';
 
   constructor() { }
 
-  login(userName: string, password: string) : Observable<loginResponse>{
-    return this.http.post<loginResponse>(`${this.apiURL}/login`,{userName,password});
+  login(employeeId: number, password: string) : Observable<loginResponse>{
+    return this.http.post<loginResponse>(`${this.apiURL}/login`,{employeeId,password});
   }
 
   getUserInfo(): User {
-
     return {
-      rol: localStorage.getItem('rol') ?? '',
-      username: localStorage.getItem('username') ?? '',
-      area: localStorage.getItem('area') ?? '',
-      email: ''
-    }
-
+  rol: localStorage.getItem('rol') ?? '',
+  username: localStorage.getItem('username') ?? '',
+  area: localStorage.getItem('area') ?? '',
+  email: '',
+  password: '',
+  employeeId: 0,
+  isNewUser: false
+}
   }
 
+  getUsers(filter: any) : Observable<User[]>{
+    return this.http.post<User[]>(`${this.apiURL}/getUsers`,{filter})
+  }
+
+  createUser(user: User) : Observable<any>{
+    return this.http.post<any>(`${this.apiURL}/createUser`,{user});
+  }
+
+  updateUser(employeeId: number,user: any){
+    return this.http.post(`${this.apiURL}/updateUser`,{employeeId,user});
+  }
+
+  deleteUser(employeeId: number): Observable<any>{
+    return this.http.post(`${this.apiURL}/deleteUser`,{employeeId});
+  }
+
+  updatePassword(newPassword: string, employeeId: number){
+    return this.http.post(`${this.apiURL}/updatePassword`,{newPassword, employeeId});
+  };
+
+  recoverPassword(recoverEmail: string) : Observable<any>{
+       return this.http.post(`${this.apiURL}/recoverPassword`,{recoverEmail});
+  };
 }

@@ -24,9 +24,14 @@ export class NavbarComponent {
       title: 'Inicio'
      },
      {
-      path: '/dashboard/stats',
-      title: 'Estadisticas'
+      path: '/dashboard/userManagment',
+       title: 'Usuarios'
      }
+    //  ,
+    //  {
+    //   path: '/dashboard/stats',
+    //   title: 'Estadisticas'
+    //  }
   ]
 
   logOut() {
