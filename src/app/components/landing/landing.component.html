@@ -1,0 +1,144 @@
+<div class="gap-3 p-2 h-[calc(100vh-5rem)]">
+
+  <div class="mb-3 flex gap-5">
+    <label class="input flex-1">
+      <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input type="search" placeholder="Search order" (input)="filterText.set($any($event.target).value)" />
+    </label>
+
+    @if(isVantecUser()){
+    <select class="select" (change)="selectedCustomer.set($any($event.target).value)">
+      <option value="">All customers</option>
+
+      @for (customer of allCustomers(); track $index) {
+      <option [value]="customer.customerName">
+        {{ customer.customerName }}
+      </option>
+      }
+    </select>
+    }
+
+    <select class="select" (change)="selectedStage.set($any($event.target).value)">
+      <option value="">All stages</option>
+
+      @for (stage of allStages; track $index) {
+      <option [value]="stage">{{ stage }}</option>
+      }
+    </select>
+
+     <button
+      class="btn w-full h-10 bg-red-900 border-red-900 hover:bg-red-800 hover:border-red-900 text-white flex-1" routerLink="/dashboard/landingPartNumbers">
+      Part number
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M13.694 5.5h.02a.5.5 0 0 1 0 1c-1.287 0-2.282 0-3.077.064c-.796.063-1.336.187-1.734.4A4.2 4.2 0 0 0 7.12 8.839c-.21.433-.328.956-.388 1.727c-.06.777-.06 1.762-.06 3.114v.713l1.546-1.547a.5.5 0 0 1 .707.708l-2.4 2.4a.5.5 0 0 1-.724-.019l-2.172-2.4a.5.5 0 0 1 .742-.67l1.3 1.437v-.644c0-1.325 0-2.35.064-3.17c.065-.829.197-1.492.485-2.085a5.2 5.2 0 0 1 2.212-2.32c.58-.311 1.283-.449 2.126-.516c.84-.067 1.873-.067 3.136-.067m4.147 2.4a.5.5 0 0 1 .358.165l2.172 2.4a.5.5 0 0 1-.742.67l-1.3-1.437v.644c0 1.326 0 2.35-.064 3.17c-.065.829-.197 1.492-.485 2.085a5.2 5.2 0 0 1-2.212 2.32c-.58.311-1.283.449-2.126.516c-.839.067-1.873.067-3.136.067h-.02a.5.5 0 0 1 0-1c1.287 0 2.282 0 3.077-.064c.796-.063 1.336-.187 1.734-.4a4.2 4.2 0 0 0 1.784-1.875c.21-.434.327-.956.387-1.727c.06-.777.06-1.762.06-3.114v-.713l-1.546 1.547a.5.5 0 0 1-.707-.708l2.4-2.4a.5.5 0 0 1 .366-.146" stroke-width="0.5" stroke="#fff"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#fff" d="M5 14h-.5A2.5 2.5 0 0 1 2 11.5V11h3zm4 0H6v-3h3zm4-2.5a2.5 2.5 0 0 1-2.5 2.5H10v-3h3zM5 10H2V7h3zm4 0H6V7h3zm4 0h-3V7h3zM5 6H2v-.5A2.5 2.5 0 0 1 4.5 3H5zm4 0H6V3h3zM12.37.974a1 1 0 0 1 1.338.069l1.251 1.25a1 1 0 0 1 0 1.414l-1.251 1.251a1 1 0 0 1-1.338.07l-.076-.07l-1.251-1.25a1 1 0 0 1 0-1.415l1.251-1.25z" stroke-width="0.5" stroke="#fff"/></svg>
+    </button>
+
+    @if (isVantecUser()) {
+    <button
+      class="btn w-full h-10 bg-blue-500 border-blue-500 hover:bg-blue-600 hover:border-blue-600 text-white flex-1"
+      onclick="my_modal_2.showModal()">
+      Start new Transaction
+    </button>
+    }
+
+    <button
+      class="btn w-full h-10 bg-green-700 border-green-700 hover:bg-green-800 hover:border-green-800 text-white flex-1"
+      (click)="exportData()">
+      Export data
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+        <path fill="#fff"
+          d="M14 11a3 3 0 0 1-3-3V4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-8zm-2-3a2 2 0 0 0 2 2h3.59L12 4.41zM7 3h5l7 7v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3"
+          stroke-width="0.5" stroke="#fff" />
+      </svg>
+    </button>
+
+
+  </div>
+
+  @if(isLoading()){
+  <div class="w-1/3rounded grid grid-cols-2 justify-self-center p-2">
+    <div class="justify-center">
+      <span class="loading loading-dots loading-xl text-error"></span>
+    </div>
+  </div>
+}
+
+  @if(!isLoading()){
+    <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="text-xl text-center">Order Identificator</th>
+          @if(this.isVantecUser() || this.userCustomers().length > 1){
+          <th class="text-xl text-center">Customer</th>
+          } @else {
+          <th class="text-xl text-center">Transaction date</th>
+
+          }
+
+          <th class="text-xl text-center">Tracking Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (landing of filteredLandings(); track landing.ID) {
+        <!-- @if (filteredLandings().length === 0) {
+            <h1>Hola</h1>
+          } -->
+
+        <tr>
+
+          <td class="text-lg text-center font-bold hover:cursor-help" (click)="openPartNumberDetailModal(landing)">{{
+            landing.ID }}</td>
+
+          @if(this.isVantecUser() || this.userCustomers().length > 1){
+          <td class="text-lg text-center">
+            {{landing.customer}}
+          </td>
+          } @else {
+          <td class="text-lg text-center">
+            {{ landing.createdAt | date: 'yyyy/MM/dd' }}
+          </td>
+          }
+
+          <td>
+            <ul class="steps w-full">
+              @for (stage of landing.stages; track $index) {
+
+              <li class="step rounded transition-colors" [ngClass]="{
+                'step-success cursor-pointer hover:bg-base-200': stage.confirmationDate,
+                'step-neutral cursor-pointer hover:bg-base-200': $index === getNextStageIndex(landing.stages),
+                'opacity-40 cursor-not-allowed': $index > getNextStageIndex(landing.stages)}"
+                (click)="openUpdateStageModal(landing, $index)">
+                {{ stage.stageName }}
+                @if(stage.confirmationDate){
+                <span class="font-semibold text-blue-800">{{stage.confirmationDate | date:'YYYY/MM/dd'}}</span>
+                }
+              </li>
+
+              }
+            </ul>
+          </td>
+        </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+    @if (filteredLandings().length === 0) {
+    <h1 class="text-xl text-red-400 font-semibold justify-self-center my-4">Not matches</h1>
+    }
+  </div>
+}
+
+</div>
+
+<update-landing [landingId]="selectedLandingId()!" [stageIndex]="selectedStageIndex()!" [stageName]="stageName()">
+</update-landing>
+
+<create-landing></create-landing>
+<part-number-list [currentLanding]="currentLanding()"></part-number-list>

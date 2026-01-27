@@ -1,0 +1,273 @@
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
+import { FileInputControlComponent } from '../../../shared/file-input-control/file-input-control.component'; // ajusta la ruta
+import { CatalogItems, CreateJourney, CustomerResponse, PartNumberInfo, SelectedPartNumber } from '../../../interface/Interfaces';
+import { LandingService } from '../../../services/Landing.service';
+import Swal from 'sweetalert2';
+import { AlertHelper } from '../../../helpers/alert.helper';
+import { CustomerService } from '../../../services/Customer.service';
+import { CatalogService } from '../../../services/Catalog.service';
+import { isEmpty } from 'rxjs';
+
+@Component({
+  selector: 'create-landing',
+  imports: [ReactiveFormsModule, FileInputControlComponent],
+  templateUrl: './createLanding.html',
+})
+export class CreateLanding {
+  private fb = inject(FormBuilder);
+  private journeyService = inject(LandingService);
+  private customerService = inject(CustomerService);
+  private catalogService = inject(CatalogService);
+
+  // control de tamaño máximo opcional (bytes) -- descomentar uso en validator si necesitas
+  private readonly maxFileSize = 5 * 1024 * 1024; // 5 MB
+
+  selectedCustomer = signal<string>('');
+  partNumberList = signal<SelectedPartNumber[]>([]);
+  allCustomers = signal<CustomerResponse[]>([]);
+  customerCatalog = signal<CatalogItems[]>([]);
+  selectedPartNumber = signal<CatalogItems | null>(null);
+  currentUser = signal<string>('');
+
+  landingForm = this.fb.group({
+    landingType: ['', Validators.required],
+    order: ['', Validators.required],
+    // startDocument ahora usa Validators.required si quieres obligarlo:
+    startDocument: [null, [this.fileTypeValidator.bind(this)]],
+    partNumber: [0],
+    totalQuantity: [0],
+    customer: ['', Validators.required],
+  });
+
+  fileTypeValidator(control: AbstractControl): ValidationErrors | null {
+    const file = control.value as File | null;
+    if (!file) return null; // no requerido aquí; si quieres requerido, añade Validators.required
+
+    const allowedMimeTypes = [
+      'application/pdf',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+    const allowedExtensions = ['.pdf', '.xls', '.xlsx'];
+
+    const fileTypeOk = allowedMimeTypes.includes(file.type);
+    const fileName = (file.name || '').toLowerCase();
+    const extOk = allowedExtensions.some((ext) => fileName.endsWith(ext));
+
+    if (!(fileTypeOk || extOk)) {
+      return { invalidFileType: true };
+    }
+
+    // Opcional: validar tamaño máximo
+    // if (file.size > this.maxFileSize) {
+    //   return { fileTooLarge: { max: this.maxFileSize } };
+    // }
+
+    return null;
+  }
+
+  get f() {
+    return this.landingForm.controls;
+  }
+
+  ngOnInit() {
+
+    const username = localStorage.getItem('username') ?? '';
+    this.currentUser.set(username);
+
+    this.customerService.getCustomers().subscribe({
+      next: (res) => {
+        this.allCustomers.set(
+          res.filter((customer) => customer.customerName !== 'VANTEC')
+        );
+      },
+      error: (error) => {
+        console.log(error);
+      },
+    });
+
+    this.landingForm.controls['customer'].valueChanges.subscribe((customer) => {
+      if (!customer) {
+        this.customerCatalog.set([]);
+        return;
+      }
+
+      this.selectedCustomer.set(customer);
+      this.getCustomerCatalog();
+    });
+
+  }
+
+  buildFormData(value: any) {
+    const formData = new FormData();
+    formData.append('landingType', value.landingType);
+    formData.append('order', value.order);
+
+    if (value.startDocument) {
+      formData.append(
+        'startDocument',
+        value.startDocument,
+        value.startDocument.name
+      );
+    }
+    return formData;
+  }
+
+  createLanding() {
+    if (this.landingForm.invalid) {
+      this.landingForm.markAllAsTouched();
+      return;
+    }
+
+    const fb = this.buildFormData(this.landingForm.value);
+
+    // TODO: enviar fd a backend por HttpClient (reportProgress si deseas)
+
+
+    const journeyArgs: CreateJourney = {
+      customer: this.landingForm.controls['customer'].value!,
+      landingType: this.landingForm.controls['landingType'].value!,
+      order: this.landingForm.controls['order'].value!,
+      createdBy: this.currentUser(),
+      partNumbers: this.partNumberList(),
+    };
+
+
+
+    Swal.fire({
+      title: 'Confirmation',
+      icon: 'question',
+      text: 'Create new landing',
+      showConfirmButton: true,
+      showCancelButton: true,
+      cancelButtonColor: '#a42a2a',
+      confirmButtonColor: '#166534',
+      confirmButtonText: 'Confirm',
+      target: document.getElementById('my_modal_2'),
+    }).then((res) => {
+      if (res.isConfirmed) {
+        this.journeyService.createNewLanding(journeyArgs).subscribe({
+          next: (res) => {
+            Swal.fire({
+              icon: 'success',
+              title: 'Landing Created',
+              text: 'New landing created',
+              timer: 1500,
+              showConfirmButton: false,
+              target: document.getElementById('my_modal_2'),
+            }).then(() => {
+              const fileInput = document.querySelector<HTMLInputElement>(
+                'file-input-control input[type="file"]'
+              );
+              if (fileInput) fileInput.value = '';
+
+              this.landingForm.reset();
+              window.location.reload();
+            });
+          },
+          error: (error) => {
+            console.log(error);
+          },
+        });
+      }
+    });
+
+    // si quieres, mostrar notificación de éxito
+  }
+
+  addPartNumber(totalQuantity: number) {
+
+  const selected = this.selectedPartNumber();
+
+  if (!selected || totalQuantity <= 0) return;
+
+  this.partNumberList.update(list => {
+
+    const index = list.findIndex(
+      item => item.PartNumber === selected.PartNumber
+    );
+
+    // 🔁 Ya existe → sumar cantidad
+    if (index !== -1) {
+      const updated = [...list];
+
+      updated[index] = {
+        ...updated[index],
+        TotalQuantity: updated[index].TotalQuantity + totalQuantity
+      };
+
+      return updated;
+    }
+
+    // ➕ Nuevo
+    return [
+      ...list,
+      {
+        ...selected,
+        TotalQuantity: totalQuantity
+      }
+    ];
+  });
+
+  // Limpieza UX
+  this.landingForm.controls['partNumber'].reset();
+  this.landingForm.controls['totalQuantity'].reset();
+  this.selectedPartNumber.set(null);
+}
+
+
+  onPartNumberChange(event: Event) {
+  const value = (event.target as HTMLSelectElement).value;
+
+  if (!value) {
+    this.selectedPartNumber.set(null);
+    return;
+  }
+
+  const part = this.customerCatalog().find(
+    item => item.PartNumber === value
+  );
+
+  this.selectedPartNumber.set(part ?? null);
+}
+
+
+  deletePartNumber(partNumber: string) {
+    this.partNumberList.update((partList) =>
+      partList.filter(
+        (partNumberList) => partNumberList.PartNumber !== partNumber
+      )
+    );
+  }
+
+  getCustomerCatalog() {
+
+  const customer = this.selectedCustomer();
+  const VMIToken = localStorage.getItem('VMIToken') ?? '';
+
+  if (!customer) {
+    this.customerCatalog.set([]);
+    return;
+  }
+
+  this.catalogService
+    .GetSimplifiedCustomerCatalog(customer, VMIToken)
+    .subscribe({
+      next: (res) => {
+        this.customerCatalog.set(res?.data ?? []);
+      },
+      error: (error) => {
+        console.log(error);
+        this.customerCatalog.set([]);
+      }
+    });
+}
+
+}

@@ -1,0 +1,26 @@
+<div class="flex flex-col">
+  <input
+    #fileInput
+    type="file"
+    class="file-input w-full"
+    [attr.accept]="accept"
+    [attr.multiple]="multiple ? true : null"
+    (change)="onFileSelected($event)" />
+
+  <!-- Mostrar archivo(s) seleccionado(s) usando la nueva sintaxis @if/@for -->
+  @if (fileValue) {
+    <div class="mt-2 text-sm text-gray-700">
+
+      <!-- Si fileValue es un array -->
+      @if (isArray(fileValue)) {
+        @for (f of filesArray; track f.name) {
+          <div>{{ f.name }} ({{ f.size }} bytes)</div>
+        }
+      } @else {
+        <!-- caso único -->
+        <div>{{ singleFile?.name }} ({{ singleFile?.size }} bytes)</div>
+      }
+
+    </div>
+  }
+</div>

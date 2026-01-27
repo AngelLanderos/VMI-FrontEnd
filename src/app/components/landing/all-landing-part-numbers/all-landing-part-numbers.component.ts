@@ -1,0 +1,73 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { LandingService } from '../../../services/Landing.service';
+import { CustomerService } from '../../../services/Customer.service';
+import { CustomerResponse, LandingInterface } from '../../../interface/Interfaces';
+import { RouterLink } from "@angular/router";
+
+@Component({
+  selector: 'app-all-landing-part-numbers',
+  imports: [RouterLink],
+  templateUrl: './all-landing-part-numbers.component.html',
+})
+export class AllLandingPartNumbers {
+
+  landingService = inject(LandingService);
+  customerService = inject(CustomerService);
+  userCustomers = signal<string[]>([]);
+  filterText = signal<string>('');
+  landings = signal<LandingInterface[]>([]);
+  allCustomers = signal<CustomerResponse[]>([]);
+
+  allLandingsPartNumbers = computed(() =>
+  this.landings().flatMap(landing =>
+    landing.partNumbers.map(partNumber => ({
+      ...partNumber,
+      landingId: landing.ID,
+    }))
+  )
+);
+
+  isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
+  filteredPartNumber = computed(() => {
+      const partNumbers = this.allLandingsPartNumbers();
+      const text = this.filterText().toLowerCase();
+
+      return partNumbers.filter((partNumber) => {
+        const matchesText = !text || partNumber.partNumber.toLowerCase().includes(text);
+
+        return matchesText;
+      });
+    });
+
+  ngOnInit(){
+
+    const storedCustomers = localStorage.getItem('customer');
+    this.userCustomers.set(storedCustomers ? JSON.parse(storedCustomers) : []);
+
+    this.landingService.getLandings(this.userCustomers()).subscribe({
+      next: (res: any) => {
+
+        this.landings.set(res)
+
+      } ,
+      error: (err) => console.error(err),
+    });
+
+       if (this.isVantecUser()) {
+      this.customerService.getCustomers().subscribe({
+        next: (res) => {
+
+          this.allCustomers.set(
+            res.filter((customer) => customer.customerName !== 'VANTEC')
+          );
+
+        },
+        error: (error) => {
+          console.log(error);
+        },
+      });
+    }
+
+  };
+
+}

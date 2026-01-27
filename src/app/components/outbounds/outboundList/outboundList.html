@@ -1,0 +1,43 @@
+<div class="gap-3 p-2 h-[calc(100vh-5rem)]">
+  <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+    <table class="table table-sm">
+      <!-- head -->
+      <thead>
+        <tr class="text-center">
+          <th>OutboundDate</th>
+          <th>Container</th>
+          <th>SKU</th>
+          <th>EAN</th>
+          <th>PartNumber</th>
+          <th>Invoice</th>
+          <th>PackingList</th>
+          <th>SerialNumber</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- row 1 -->
+        @for (outbound of outboundList(); track $index) {
+          <tr class="hover:bg-base-200">
+            <td class="text-center">{{outbound.OutboundDate | date: 'YYYY/MM/dd' : 'UTC'}}</td>
+            <td class="text-center">{{outbound.Container}}</td>
+            <td class="text-center">{{outbound.SKU}}</td>
+            <td class="text-center">{{outbound.EAN}}</td>
+            <td class="text-center">{{outbound.PartNumber}}</td>
+            <td class="text-center">{{outbound.Invoice}}</td>
+            <td class="text-center">{{outbound.PackingList}}</td>
+            <td class="text-center">{{outbound.SerialNumber}}</td>
+            <td class="text-center">{{outbound.Origin}}</td>
+            <td class="text-center">{{outbound.Destination}}</td>
+            <td class="text-center" onclick="my_modal_5.showModal()" (click)="setOutbound(outbound.OutboundFolio)"><svg class="hover:bg-neutral-300 rounded" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 20 20"><g fill="#3b82f6" stroke-width="0.5" stroke="#3b82f6"><g opacity="0.2"><path d="M7.5 7.25a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0"/><path fill-rule="evenodd" d="M8.5 7.25a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1m0 4a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1m0 4a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1" clip-rule="evenodd"/></g><path d="M6.5 6a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0"/><path fill-rule="evenodd" d="M7.5 6.5A.5.5 0 0 1 8 6h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5m0 4A.5.5 0 0 1 8 10h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5m0 4A.5.5 0 0 1 8 14h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5" clip-rule="evenodd"/></g></svg></td>
+          </tr>
+        }
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<outbound-details [currentOutbound]="outbound()"></outbound-details>

@@ -1,0 +1,39 @@
+<dialog id="my_modal_6" class="modal  ">
+  <div class="modal-box w-1/3 max-w-3xl max-h-[70vh] overflow-y-auto text-center">
+
+    <h2 class="py-4 text-xl">Details for <span class="font-bold text-blue-500">{{currentInventory().PartNumber}}</span></h2>
+
+    <div>
+      <div class="overflow-x-auto">
+  <table class="table table-xs">
+    <!-- head -->
+    <thead>
+      <tr>
+        <th  class="bg-base-200">Información</th>
+        <th class="bg-base-200"></th>
+      </tr>
+    </thead>
+    <tbody>
+
+      @for (pair of keyValueArray; track $index) {
+      <tr class="hover:text-blue-500 hover:bg-base-200">
+        <td class="font-bold">{{pair.key}}</td>
+        <td>{{pair.value}}</td>
+      </tr>
+      }
+
+    </tbody>
+  </table>
+</div>
+    </div>
+
+
+    <div class="modal-action">
+      <form method="dialog">
+        <!-- if there is a button, it will close the modal -->
+        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+        <!-- <button class="btn bg-[#a42a2a] text-white">Create journey</button> -->
+      </form>
+    </div>
+  </div>
+</dialog>

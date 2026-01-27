@@ -1,0 +1,128 @@
+<dialog id="my_modal_2" class="modal">
+  <div class="modal-box w-1/3 max-w-5xl">
+    <h3 class="text-2xl font-bold justify-self-center mb-2">Create new Landing</h3>
+    <p class="py-4 text-xl">Registered for: <span class="font-bold text-[#a42a2a]">{{currentUser()}}</span></p>
+
+    <p class="py-2 text-lg">At: <span class="font-bold text-blue-500">01/12/2025</span></p>
+
+    <form [formGroup]="landingForm">
+
+      <fieldset class="fieldset mb-3">
+        <legend class="fieldset-legend">Identificator (Purchase Order, Invoice)</legend>
+        <input type="text" class="input w-full" formControlName="order" />
+        @if (f.order.touched && f.order.invalid) {
+        <p class="text-red-600 mt-1">Identificator is required</p>
+        }
+      </fieldset>
+
+      <fieldset class="fieldset mb-3">
+        <legend class="fieldset-legend">Landing Type</legend>
+        <select class="select w-full" formControlName="landingType">
+          <option value="" disabled>Pick an option</option>
+          <option value="Terrestrial">Terrestrial</option>
+          <option value="Maritime">Maritime</option>
+        </select>
+        @if (f.landingType.touched && f.landingType.invalid) {
+        <p class="text-red-600 mt-1">Select a landing type</p>
+        }
+      </fieldset>
+
+      <fieldset class="fieldset mb-3">
+        <legend class="fieldset-legend">Customer</legend>
+        <select class="select w-full" formControlName="customer"
+          (change)="selectedCustomer.set($any($event.target).value)">
+          <option disabled selected>Select customer</option>
+          @for (customer of allCustomers(); track $index) {
+          <option [value]="customer.customerName">{{customer.customerName}}</option>
+          }
+        </select>
+        @if (f.landingType.touched && f.landingType.invalid) {
+        <p class="text-red-600 mt-1">Select a landing type</p>
+        }
+      </fieldset>
+
+      <fieldset class="fieldset mb-3">
+        <legend class="fieldset-legend">Pick a file (PDF / Excel)</legend>
+
+        <!-- Usamos el custom control como value accessor -->
+        <file-input-control formControlName="startDocument"
+          accept=".pdf,application/pdf,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        </file-input-control>
+
+        @if (f.startDocument.touched && f.startDocument.errors?.['invalidFileType']) {
+        <p class="text-red-600 mt-1">Invalid File. Only PDF or Excel files are allowed (.xls/.xlsx).</p>
+        }
+
+        @if (f.startDocument.touched && f.startDocument.errors?.['fileTooLarge']) {
+        <p class="text-red-600 mt-1">File exceed allowed size.</p>
+        }
+
+      </fieldset>
+
+      <div class="grid grid-cols-3 gap-3 ">
+
+        <fieldset class="fieldset mb-3">
+          <legend class="fieldset-legend">Part Number</legend>
+
+          <select
+  class="select"
+  formControlName="partNumber"
+  (change)="onPartNumberChange($event)"
+>
+  <option value="">Select a Part Number</option>
+
+  @for (item of customerCatalog(); track item.PartNumber) {
+    <option [value]="item.PartNumber">
+      {{ item.PartNumber }} ({{ item.Equivalent }})
+    </option>
+  }
+</select>
+
+        </fieldset>
+
+
+        <fieldset class="fieldset mb-3">
+          <legend class="fieldset-legend">Total quantity</legend>
+          <input class="input w-full" type="number" formControlName="totalQuantity" />
+          @if (f.landingType.touched && f.landingType.invalid) {
+          <p class="text-red-600 mt-1">Select a landing type</p>
+          }
+        </fieldset>
+
+          <button class="btn bg-[#a42a2a] text-white mt-7"
+          (click)="addPartNumber(f.totalQuantity.value!)">Add Part Number</button>
+
+      </div>
+
+      @if (partNumberList().length > 0) {
+      <table class="table table-xs ">
+        <thead class="text-center">
+          <th>Part Number</th>
+          <th>Total Quantity</th>
+          <th>Delete</th>
+        </thead>
+        <tbody>
+          @for (partNumber of partNumberList(); track $index) {
+          <tr class="text-center">
+            <td>{{partNumber.PartNumber}}</td>
+            <td>{{partNumber.TotalQuantity}}</td>
+            <td><button class="hover:bg-neutral-400 rounded-lg" (click)="deletePartNumber(partNumber.PartNumber)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                  <path fill="#a42a2a"
+                    d="M7 21q-.825 0-1.412-.587T5 19V6q-.425 0-.712-.288T4 5t.288-.712T5 4h4q0-.425.288-.712T10 3h4q.425 0 .713.288T15 4h4q.425 0 .713.288T20 5t-.288.713T19 6v13q0 .825-.587 1.413T17 21zm3-4q.425 0 .713-.288T11 16V9q0-.425-.288-.712T10 8t-.712.288T9 9v7q0 .425.288.713T10 17m4 0q.425 0 .713-.288T15 16V9q0-.425-.288-.712T14 8t-.712.288T13 9v7q0 .425.288.713T14 17"
+                    stroke-width="0.5" stroke="#a42a2a" />
+                </svg></button></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+      }
+
+      <div class="modal-action">
+        <button type="button" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+        <button type="submit" class="btn bg-[#a42a2a] text-white w-full" [disabled]="landingForm.invalid || partNumberList().length === 0"
+          (click)="createLanding()">Create journey</button>
+      </div>
+    </form>
+  </div>
+</dialog>
