@@ -1,12 +1,23 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { InboundService } from '../../../services/Inbound.service';
-import { CustomerResponse, GeneralInbound, MovementPartNumber } from '../../../interface/Interfaces';
-import { DatePipe } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { CustomerService } from '../../../services/Customer.service';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
+
+import { InboundService } from '../../../services/Inbound.service';
+import { CustomerService } from '../../../services/Customer.service';
+import { UserStoreService } from '../../../services/user-store.service';
+
+import {
+  CustomerResponse,
+  MovementPartNumber,
+} from '../../../interface/Interfaces';
 
 @Component({
   selector: 'app-inbound-part-numbers',
@@ -15,132 +26,206 @@ import Swal from 'sweetalert2';
 })
 export class InboundPartNumbersComponent {
 
-  private router = inject(Router);
+  /* ──────────────────────
+   * DEPENDENCIES
+   * ────────────────────── */
   private inboundService = inject(InboundService);
   private customerService = inject(CustomerService);
+  private userStore = inject(UserStoreService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
+  /* ──────────────────────
+   * STATE
+   * ────────────────────── */
   allGeneralInbounds = signal<MovementPartNumber[]>([]);
-  userCustomers = signal<string[]>([]);
   allCustomers = signal<CustomerResponse[]>([]);
-  selectCustomer = signal<string>('');
-  isPartNumberView = signal<boolean>(false);
+  userCustomers = signal<string[]>([]);
+
+  selectedCustomer = signal<string>('');
   filterText = signal<string>('');
   isLoading = signal<boolean>(false);
 
-  isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
+  /* ──────────────────────
+   * PAGINATION
+   * ────────────────────── */
+  pageSize = 12;
+  currentPage = signal<number>(1);
 
-  filteredInbounds = computed(() => {
-  const inbounds = this.allGeneralInbounds();
-  const customer = this.selectCustomer();
-  const text = this.filterText().toLowerCase();
-
-    if(!inbounds){
-      return []
-    }
-
-  return inbounds.filter(inbound =>{
-      const matchCustomer = !customer || inbound._id.Customer === customer
-
-      const matchText = !text || inbound._id.PartNumber.toLowerCase().includes(text);
-
-      return matchCustomer && matchText;
-    }
+  /* ──────────────────────
+   * USER DATA
+   * ────────────────────── */
+  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
+  storedCustomers = computed(() => this.userStore.user()?.customer ?? []);
+  isVantecUser = computed(() =>
+    this.userCustomers().includes('VANTEC')
   );
 
+  /* ──────────────────────
+   * FILTERED DATA
+   * ────────────────────── */
+  filteredInbounds = computed(() => {
+    const inbounds = this.allGeneralInbounds();
+    const customer = this.selectedCustomer();
+    const text = this.filterText().toLowerCase();
 
-});
+    if (!inbounds?.length) return [];
 
- ngOnInit() {
-  this.loadData();
-}
+    return inbounds.filter(inbound => {
+      const matchCustomer =
+        !customer || inbound._id.Customer === customer;
 
-private loadData() {
-  const storedCustomers = localStorage.getItem('customer');
-  const VMIToken = localStorage.getItem('VMIToken') ?? '';
+      const matchText =
+        !text ||
+        inbound._id.PartNumber.toLowerCase().includes(text);
 
-  const customers = storedCustomers ? JSON.parse(storedCustomers) : [];
-  this.userCustomers.set(customers);
-
-  this.isLoading.set(true);
-
-  const inbounds$ = customers.length
-    ? this.inboundService
-    .getInboundsPartNumber(customers, VMIToken)
-    .pipe(catchError(() => of([])))
-    : of([]);
-
-  const customers$ = this.customerService
-    .getCustomers()
-    .pipe(catchError(() => of([])));
-
-  forkJoin({
-    inbounds: inbounds$,
-    customers: customers$,
-  }).subscribe({
-    next: ({ inbounds, customers }) => {
-      this.isLoading.set(false);
-
-      this.allGeneralInbounds.set(inbounds.data);
-      this.allCustomers.set(customers);
-    },
-    error: (error) => {
-      this.isLoading.set(false);
-
-      console.error('Error loading data', error);
-    },
+      return matchCustomer && matchText;
+    });
   });
-}
 
-   exportData() {
+  /* ──────────────────────
+   * PAGED DATA
+   * ────────────────────── */
+  totalPages = computed(() =>
+    Math.ceil(this.filteredInbounds().length / this.pageSize)
+  );
 
-      // const inbounds = this.allGeneralInbounds() ?? [];
+  pagedInbounds = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredInbounds().slice(
+      start,
+      start + this.pageSize
+    );
+  });
 
-      Swal.fire({
-        title: 'Confirmation',
-        icon: 'question',
-        text: 'Download information',
-        showConfirmButton: true,
-        showCancelButton: true,
-        cancelButtonColor: '#a42a2a',
-        confirmButtonColor: '#166534',
-        confirmButtonText: 'Confirm',
-      }).then((res) => {
-        if (res.isConfirmed) {
+  showPagination = computed(() =>
+    this.filteredInbounds().length > this.pageSize
+  );
 
-          const VMIToken = localStorage.getItem('VMIToken') ?? '';
-          const customers = this.userCustomers();
+  /* ──────────────────────
+   * EFFECTS
+   * ────────────────────── */
+  constructor() {
+    // Reset pagination when filters change
+    effect(() => {
+      this.selectedCustomer();
+      this.filterText();
+      this.currentPage.set(1);
+    });
+  }
 
-          this.inboundService.getInboundsWithDetail(customers,VMIToken,true).subscribe({
-            next: (res) => {
+  /* ──────────────────────
+   * LIFECYCLE
+   * ────────────────────── */
+  ngOnInit() {
+    this.loadData();
+  }
 
-                const result = res.data;
+  /* ──────────────────────
+   * DATA LOAD
+   * ────────────────────── */
+  private loadData() {
+    this.isLoading.set(true);
 
-                const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(result);
+    const customers = this.storedCustomers();
+    this.userCustomers.set(customers);
 
-                const workbook: XLSX.WorkBook = XLSX.utils.book_new();
+    const inbounds$ = customers.length
+      ? this.inboundService
+          .getInboundsPartNumber(customers, this.VMIToken())
+          .pipe(catchError(() => of({ data: [] })))
+      : of({ data: [] });
 
-                XLSX.utils.book_append_sheet(workbook, worksheet, 'Inbounds');
+    const customers$ = this.customerService
+      .getCustomers()
+      .pipe(catchError(() => of([])));
 
-                XLSX.writeFile(
-                  workbook,
-                  `Inbounds_${new Date().toISOString().slice(0, 10)}.xlsx`
-                );
+    forkJoin({
+      inbounds: inbounds$,
+      customers: customers$,
+    }).subscribe({
+      next: ({ inbounds, customers }) => {
+        inbounds! ? this.allGeneralInbounds.set(inbounds.data ?? []) : [];
+        customers! ? this.allCustomers.set(customers) : [];
+        this.isLoading.set(false);
+      },
+      error: () => this.isLoading.set(false),
+    });
+  }
 
-            },
-            error: (error) => {
-              console.log(error);
-            }
-          });
+  /* ──────────────────────
+   * PAGINATION ACTIONS
+   * ────────────────────── */
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
+  }
 
+  prevPage() {
+    this.goToPage(this.currentPage() - 1);
+  }
 
+  nextPage() {
+    this.goToPage(this.currentPage() + 1);
+  }
 
+  /* ──────────────────────
+   * NAVIGATION
+   * ────────────────────── */
+  showPartNumberDetails(customer: string,partNumber: string, isPartNumber: boolean) {
+
+    this.router.navigate(
+      ['../', partNumber],
+      {
+        relativeTo: this.route,
+        queryParams: {
+          customer,
+          isPartNumber
         }
-      });
-    };
+      }
+    );
 
-    showPartNumberDetails(customer: string, partNumber:string, isPartNumber: boolean){
+  }
 
-      this.router.navigate(['/dashboard/inboundList', partNumber, customer, isPartNumber])
+  /* ──────────────────────
+   * EXPORT
+   * ────────────────────── */
+  exportData() {
+    Swal.fire({
+      title: 'Confirmation',
+      icon: 'question',
+      text: 'Download information',
+      showConfirmButton: true,
+      showCancelButton: true,
+      cancelButtonColor: '#a42a2a',
+      confirmButtonColor: '#166534',
+      confirmButtonText: 'Confirm',
+    }).then(res => {
+      if (!res.isConfirmed) return;
 
-    }
+      this.inboundService
+        .getInboundsWithDetail(
+          this.storedCustomers(),
+          this.VMIToken(),
+          true
+        )
+        .subscribe(res => {
+          const worksheet = XLSX.utils.json_to_sheet(res.data);
+          const workbook = XLSX.utils.book_new();
+
+          XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            'Inbounds'
+          );
+
+          XLSX.writeFile(
+            workbook,
+            `Inbounds_${new Date()
+              .toISOString()
+              .slice(0, 10)}.xlsx`
+          );
+        });
+    });
+  }
 }

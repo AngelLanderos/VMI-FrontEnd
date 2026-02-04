@@ -3,6 +3,7 @@ import { LandingService } from '../../../services/Landing.service';
 import { CustomerService } from '../../../services/Customer.service';
 import { CustomerResponse, LandingInterface } from '../../../interface/Interfaces';
 import { RouterLink } from "@angular/router";
+import { UserStoreService } from '../../../services/user-store.service';
 
 @Component({
   selector: 'app-all-landing-part-numbers',
@@ -11,18 +12,21 @@ import { RouterLink } from "@angular/router";
 })
 export class AllLandingPartNumbers {
 
+  private userStore = inject(UserStoreService);
   landingService = inject(LandingService);
   customerService = inject(CustomerService);
   userCustomers = signal<string[]>([]);
   filterText = signal<string>('');
   landings = signal<LandingInterface[]>([]);
   allCustomers = signal<CustomerResponse[]>([]);
+  storedCustomer = computed(() => this.userStore.user()?.customer!);
 
   allLandingsPartNumbers = computed(() =>
   this.landings().flatMap(landing =>
     landing.partNumbers.map(partNumber => ({
       ...partNumber,
       landingId: landing.ID,
+      customer: landing.customer
     }))
   )
 );
@@ -41,8 +45,7 @@ export class AllLandingPartNumbers {
 
   ngOnInit(){
 
-    const storedCustomers = localStorage.getItem('customer');
-    this.userCustomers.set(storedCustomers ? JSON.parse(storedCustomers) : []);
+    this.userCustomers.set(this.storedCustomer() ?? []);
 
     this.landingService.getLandings(this.userCustomers()).subscribe({
       next: (res: any) => {

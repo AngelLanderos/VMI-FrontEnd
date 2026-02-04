@@ -14,19 +14,21 @@ import { AlertHelper } from '../../../helpers/alert.helper';
 import { CustomerService } from '../../../services/Customer.service';
 import { CatalogService } from '../../../services/Catalog.service';
 import { isEmpty } from 'rxjs';
+import { UserStoreService } from '../../../services/user-store.service';
+import { CurrencyPipe } from '@angular/common';
 
 @Component({
   selector: 'create-landing',
-  imports: [ReactiveFormsModule, FileInputControlComponent],
+  imports: [ReactiveFormsModule, FileInputControlComponent, CurrencyPipe],
   templateUrl: './createLanding.html',
 })
 export class CreateLanding {
   private fb = inject(FormBuilder);
   private journeyService = inject(LandingService);
+  private userStore = inject(UserStoreService)
   private customerService = inject(CustomerService);
   private catalogService = inject(CatalogService);
 
-  // control de tamaño máximo opcional (bytes) -- descomentar uso en validator si necesitas
   private readonly maxFileSize = 5 * 1024 * 1024; // 5 MB
 
   selectedCustomer = signal<string>('');
@@ -34,7 +36,9 @@ export class CreateLanding {
   allCustomers = signal<CustomerResponse[]>([]);
   customerCatalog = signal<CatalogItems[]>([]);
   selectedPartNumber = signal<CatalogItems | null>(null);
-  currentUser = signal<string>('');
+  currentUser = computed(() => this.userStore.user()?.username);
+  VMIToken = computed(() => this.userStore.user()?.VMIToken! );
+
 
   landingForm = this.fb.group({
     landingType: ['', Validators.required],
@@ -43,6 +47,7 @@ export class CreateLanding {
     startDocument: [null, [this.fileTypeValidator.bind(this)]],
     partNumber: [0],
     totalQuantity: [0],
+    unitPrice: [0,],
     customer: ['', Validators.required],
   });
 
@@ -78,9 +83,6 @@ export class CreateLanding {
   }
 
   ngOnInit() {
-
-    const username = localStorage.getItem('username') ?? '';
-    this.currentUser.set(username);
 
     this.customerService.getCustomers().subscribe({
       next: (res) => {
@@ -135,11 +137,9 @@ export class CreateLanding {
       customer: this.landingForm.controls['customer'].value!,
       landingType: this.landingForm.controls['landingType'].value!,
       order: this.landingForm.controls['order'].value!,
-      createdBy: this.currentUser(),
+      createdBy: this.currentUser()!,
       partNumbers: this.partNumberList(),
     };
-
-
 
     Swal.fire({
       title: 'Confirmation',
@@ -182,11 +182,12 @@ export class CreateLanding {
     // si quieres, mostrar notificación de éxito
   }
 
-  addPartNumber(totalQuantity: number) {
+  addPartNumber(totalQuantity: number, unitPrice: number) {
 
   const selected = this.selectedPartNumber();
 
-  if (!selected || totalQuantity <= 0) return;
+  if (!selected) return;
+  if (totalQuantity <= 0 || unitPrice <= 0) return;
 
   this.partNumberList.update(list => {
 
@@ -194,13 +195,14 @@ export class CreateLanding {
       item => item.PartNumber === selected.PartNumber
     );
 
-    // 🔁 Ya existe → sumar cantidad
+    // 🔁 Ya existe → sumar cantidad (manteniendo precio)
     if (index !== -1) {
       const updated = [...list];
 
       updated[index] = {
         ...updated[index],
-        TotalQuantity: updated[index].TotalQuantity + totalQuantity
+        TotalQuantity: updated[index].TotalQuantity + totalQuantity,
+        UnitPrice: unitPrice // 👈 puedes decidir si sobrescribes o no
       };
 
       return updated;
@@ -211,7 +213,8 @@ export class CreateLanding {
       ...list,
       {
         ...selected,
-        TotalQuantity: totalQuantity
+        TotalQuantity: totalQuantity,
+        UnitPrice: unitPrice
       }
     ];
   });
@@ -219,8 +222,10 @@ export class CreateLanding {
   // Limpieza UX
   this.landingForm.controls['partNumber'].reset();
   this.landingForm.controls['totalQuantity'].reset();
+  this.landingForm.controls['unitPrice'].reset();
   this.selectedPartNumber.set(null);
 }
+
 
 
   onPartNumberChange(event: Event) {
@@ -250,15 +255,13 @@ export class CreateLanding {
   getCustomerCatalog() {
 
   const customer = this.selectedCustomer();
-  const VMIToken = localStorage.getItem('VMIToken') ?? '';
 
   if (!customer) {
     this.customerCatalog.set([]);
     return;
   }
 
-  this.catalogService
-    .GetSimplifiedCustomerCatalog(customer, VMIToken)
+  this.catalogService.GetSimplifiedCustomerCatalog(customer, this.VMIToken())
     .subscribe({
       next: (res) => {
         this.customerCatalog.set(res?.data ?? []);

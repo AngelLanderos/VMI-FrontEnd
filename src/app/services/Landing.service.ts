@@ -16,14 +16,12 @@ export class LandingService {
 
   createNewLanding(journeyData: CreateJourney){
       return this.http.post(`${this.apiUrl}/createLanding`,{journeyData});
-      //** customer, LandingType, order, stages, creaedBy, */
   };
 
   getLandings(customers: string[]) : Observable<LandingInterface[]>{
-    return this.http.get<LandingInterface[]>(`${this.apiUrl}/getLandings`, {params:{customers}});
-  }
 
-  //Id de la stage a actualizar, fecha, documentos
+    return this.http.get<LandingInterface[]>(`${this.apiUrl}/getLandings`, {params:{customers}});
+  };
 
    updateLanding(
     landingId: string,

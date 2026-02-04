@@ -9,6 +9,7 @@ import { passwordMatchValidator } from '../../utilities/ticket.utilities';
 import { AlertHelper } from '../../helpers/alert.helper';
 import Swal from 'sweetalert2';
 import { Color, ColorMap } from '../../interface/TicketInterfaces';
+import { UserStoreService } from '../../services/user-store.service';
 
 @Component({
   selector: 'app-login',
@@ -23,6 +24,7 @@ export class LoginComponent {
 
   formUtils = FormUtils
   authService = inject(AuthService);
+  userStore = inject(UserStoreService);
 
   notUserAssosiatedToEmail = signal<boolean>(false);
   notFoundUser = signal<boolean>(false);
@@ -35,7 +37,7 @@ export class LoginComponent {
   forgetPasswordModalMessage = signal<string>('');
 
   loginForm = this.fb.group({
-    employeeId: [0, Validators.required],
+    email: ['', Validators.required],
     password: ['', Validators.required]
   });
 
@@ -46,7 +48,6 @@ export class LoginComponent {
   validators: passwordMatchValidator('newPassword', 'confirmPassword')
 });
 
-
   recoveryPasswordForm = this.fb.group({
     recoveryEmail: ['', [Validators.required, Validators.pattern(this.emailPattern)]],
     recoveryPassword: ['', []],
@@ -54,9 +55,9 @@ export class LoginComponent {
 
   saveNewPassword() {
 
-    this.authService.updatePassword(this.newPasswordForm.controls['newPassword'].value!,this.loginForm.controls['employeeId'].value!).subscribe({
+    this.authService.updatePassword(this.newPasswordForm.controls['newPassword'].value!,this.loginForm.controls['email'].value!).subscribe({
       next: (res) => {
-        AlertHelper.success('Contraseña actualizada correctamente','Utilice esta nueva contraseña para acceder al sistema',3000,'success','#ef4444')
+        AlertHelper.success('Password updated successfully','Use this new password to access the system',3000,'success','#ef4444')
         .then((res) => {
           if(res.isConfirmed || res.isDismissed){
             window.location.reload();
@@ -71,43 +72,56 @@ export class LoginComponent {
     this.showChangePasswordModal.set(false);
   }
 
-  login(){
+  login() {
 
-      this.notFoundUser.set(false);
-      this.isWrongPassword.set(false);
+  this.notFoundUser.set(false);
+  this.isWrongPassword.set(false);
 
-    this.authService.login(this.loginForm.controls['employeeId'].value!, this.loginForm.controls['password'].value ?? '').subscribe({
+  const email = this.loginForm.controls['email'].value!;
+  const password = this.loginForm.controls['password'].value?.trim() ?? '';
 
-      next: (res) => {
+  this.authService.login(email, password).subscribe({
 
-        if(res.isNewUser){
-            //TODO: Abrir modal de
-            this.showChangePasswordModal.set(true);
-            this.forgetPasswordModalMessage.set('Nuevo usuario, por favor, establezca la contraseña que desea usar para acceder al sistema:')
+    next: (res) => {
 
-            // TODO:
-
-        } else {
-          localStorage.setItem('token',res.token);
-          localStorage.setItem('username',res.userFind.username);
-          localStorage.setItem('rol',res.userFind.rol);
-          localStorage.setItem('area',res.userFind.area);
-          this.router.navigate(['/dashboard']);
-        }
-      },
-      error: (error) => {
-        if(error.status === 404){
-          this.notFoundUser.set(true);
-        }
-
-        if(error.status === 400){
-          this.isWrongPassword.set(true);
-        }
-
-        throw new Error(error)
+      if (res.isNewUser) {
+        this.showChangePasswordModal.set(true);
+        this.forgetPasswordModalMessage.set(
+          'New user, please set the password you wish to use to access the system:'
+        );
+        return;
       }
-    })
-  }
+
+      this.authService.me().subscribe({
+        next: (currentUser) => {
+          this.userStore.setUser(currentUser);
+          this.router.navigate(['/dashboard']);
+        },
+        error: () => {
+
+          this.authService.clearSession();
+        }
+      });
+
+    },
+
+    error: (error) => {
+
+      console.error(error);
+
+      if (error.status === 404) {
+        this.notFoundUser.set(true);
+      }
+
+      if (error.status === 400) {
+        this.isWrongPassword.set(true);
+      }
+
+    }
+
+  });
+}
+
 
   recoverPassword() {
     this.authService.recoverPassword(this.recoveryPasswordForm.controls['recoveryEmail'].value!).subscribe({

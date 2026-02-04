@@ -1,7 +1,20 @@
 <app-navbar [currentUserName]="username()"></app-navbar>
+<sidebar></sidebar>
 
-<div class="ml-50 bg-neutral-200 w-full h-screen flex flex-col ">
+<!-- Contenedor principal del contenido -->
+<div class="w-full min-h-screen flex flex-col bg-gray-500">
 
-  <router-outlet></router-outlet>
-  <toast-notification message="Ingresaste sesión como Angel Landeros"></toast-notification>
+  <main
+    class="ml-[var(--sidebar-width,12rem)] mt-[var(--navbar-height,5rem)]
+           p-3
+           max-w-full
+           min-h-[calc(100vh-var(--navbar-height,5rem))]
+           overflow-y-auto">
+
+    <router-outlet></router-outlet>
+
+  </main>
+
+  <!-- <toast-notification message="Ingresaste sesión como Angel Landeros"></toast-notification> -->
+
 </div>

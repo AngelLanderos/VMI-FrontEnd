@@ -1,23 +1,29 @@
-import { Component, inject, signal } from '@angular/core';
-import { OutboundService } from '../../../services/Outbound.service';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { DatePipe } from '@angular/common';
+
+import { OutboundService } from '../../../services/Outbound.service';
+import { UserStoreService } from '../../../services/user-store.service';
 import { DetailOutbound, ListOutbound } from '../../../interface/Interfaces';
 import { OutboundDetails } from '../outboundDetails/outboundDetails';
-import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-outbound-list',
+  standalone: true,
   imports: [OutboundDetails, DatePipe],
   templateUrl: './outboundList.html',
 })
 export class OutboundList {
 
-
+  /* -------------------- DEPENDENCIES -------------------- */
   private outboundService = inject(OutboundService);
-  private activatedRoute = inject(ActivatedRoute);
+  private route = inject(ActivatedRoute);
+  private userStore = inject(UserStoreService);
 
+  /* -------------------- STATE -------------------- */
   outboundList = signal<ListOutbound[]>([]);
-  outboundDetails = signal<any[]>([]);
+  outboundDetails = signal<ListOutbound[]>([]);
+
   outbound = signal<DetailOutbound>({
     OutboundDate: new Date(),
     OutboundFolio: '',
@@ -62,44 +68,65 @@ export class OutboundList {
     CDN: ''
   });
 
-  ngOnInit(){
+  /* -------------------- TOKEN -------------------- */
+  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
 
-    const VMIToken = localStorage.getItem('VMIToken') ?? '';
+  /* -------------------- PAGINATION -------------------- */
+  pageSize = signal(15);
+  currentPage = signal(1);
 
-    const queryIdentifier = this.activatedRoute.snapshot.paramMap.get('id') ?? '';
-    const OutboundCustomer = this.activatedRoute.snapshot.paramMap.get('customer') ?? '';
-    const isPartNumber = this.activatedRoute.snapshot.paramMap.get('isPartNumber') ?? 'false';
+  totalPages = computed(() =>
+    Math.ceil(this.outboundList().length / this.pageSize())
+  );
 
-    if(JSON.parse(isPartNumber)){
-      this.outboundService.getOutboundPartNumberDetails(queryIdentifier,OutboundCustomer, VMIToken).subscribe({
-        next: (res) => {
+  paginatedOutbounds = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    const end = start + this.pageSize();
+    return this.outboundList().slice(start, end);
+  });
 
-          this.outboundList.set(res.data);
-          this.outboundDetails.set(res.data);
-        },
-        error: (error) => {
-          console.log(error);
-          throw new Error(error);
-        }
-      });
-    } else {
-      this.outboundService.getOutboundDetails(queryIdentifier,OutboundCustomer, VMIToken).subscribe({
-        next: (res) => {
+  /* -------------------- LIFECYCLE -------------------- */
+  ngOnInit() {
 
-          this.outboundList.set(res.data);
-          this.outboundDetails.set(res.data);
-        },
-        error: (error) => {
-          console.log(error);
-          throw new Error(error);
-        }
-      });
+    let customer: string | null = '';
+    let isPartNumber = false;
+
+    this.route.queryParamMap.subscribe(params => {
+      customer = params.get('customer');
+      isPartNumber = params.get('isPartNumber') === 'true';
+    });
+
+    const id = this.route.snapshot.paramMap.get('id') ?? '';
+
+    const request$ = isPartNumber
+      ? this.outboundService.getOutboundPartNumberDetails(id, customer, this.VMIToken())
+      : this.outboundService.getOutboundDetails(id, customer, this.VMIToken());
+
+    request$.subscribe({
+      next: res => {
+        this.outboundList.set(res.data ?? []);
+        this.outboundDetails.set(res.data ?? []);
+        this.currentPage.set(1); // reset al cargar
+      },
+      error: err => console.error(err)
+    });
+  }
+
+  /* -------------------- ACTIONS -------------------- */
+  setOutbound(outboundFolio: string) {
+    const found = this.outboundDetails().find(o => o.OutboundFolio === outboundFolio);
+    if (found) this.outbound.set(found as DetailOutbound);
+  }
+
+  nextPage() {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update(p => p + 1);
     }
+  }
 
-  };
-
-  setOutbound(OutboundFolio: string){
-    this.outbound.set(this.outboundDetails().find(out => out.OutboundFolio == OutboundFolio)!);
-  };
-
+  prevPage() {
+    if (this.currentPage() > 1) {
+      this.currentPage.update(p => p - 1);
+    }
+  }
 }

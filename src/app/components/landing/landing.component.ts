@@ -9,6 +9,7 @@ import { CustomerResponse, LandingInterface, LandingStage } from '../../interfac
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 import { RouterLink } from "@angular/router";
+import { UserStoreService } from '../../services/user-store.service';
 
 @Component({
   selector: 'landing',
@@ -19,6 +20,7 @@ import { RouterLink } from "@angular/router";
 export class Landing {
   private landingService = inject(LandingService);
   private customerService = inject(CustomerService);
+  private userStore = inject(UserStoreService);
 
   landings = signal<LandingInterface[]>([]);
 
@@ -42,6 +44,7 @@ export class Landing {
     'On VLM warehouse',
     'On reception proccess',
   ];
+  storedCustomer = computed(() => this.userStore.user()?.customer!);
 
   isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
   allLandingsPartNumbers = computed(() => this.landings().map(landing => landing.partNumbers).flat());
@@ -69,18 +72,15 @@ export class Landing {
   stageName = signal<string>('');
 
   ngOnInit() {
-    const storedCustomers = localStorage.getItem('customer');
-    this.userCustomers.set(storedCustomers ? JSON.parse(storedCustomers) : []);
+    this.userCustomers.set(this.storedCustomer() ?? []);
 
     this.isLoading.set(true);
-
 
     this.landingService.getLandings(this.userCustomers()).subscribe({
       next: (res: any) => {
         this.isLoading.set(false);
 
         this.landings.set(res)
-        console.log(this.allLandingsPartNumbers());
 
       } ,
       error: (err) => {

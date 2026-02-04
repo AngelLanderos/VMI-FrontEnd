@@ -1,53 +1,28 @@
-<!-- Navigation Toggle -->
-<div class="lg:hidden py-16 text-center">
-  <button type="button"
-    class="py-2 px-3 inline-flex justify-center items-center gap-x-2 text-start bg-gray-800 border border-gray-800 text-white text-sm font-medium rounded-lg shadow-2xs align-middle hover:bg-gray-950 focus:outline-hidden focus:bg-gray-900"
-    aria-haspopup="dialog" aria-expanded="false" aria-controls="hs-sidebar-header" aria-label="Toggle navigation"
-    data-hs-overlay="#hs-sidebar-header">
-    Open
-  </button>
-</div>
-<!-- End Navigation Toggle -->
-
-<!-- Sidebar -->
-<div id="hs-sidebar-header" class="hs-overlay [--auto-close:lg] lg:block lg:translate-x-0 lg:end-auto lg:bottom-0 w-50
-hs-overlay-open:translate-x-0
--translate-x-full
-transition-all duration-300 transform
-h-full
-hidden
-fixed top-0 start-0 bottom-0 z-60
-bg-zinc-900 border-e border-gray-200" role="dialog" tabindex="-1" aria-label="Sidebar">
-  <div class="relative flex flex-col h-full max-h-full ">
-    <!-- Header -->
-    <sidebar-header [currentUserName]="currentUserName()"></sidebar-header>
-    <!-- End Header -->
-
-    <!-- Body -->
-    <nav
-      class="h-full overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-gray-300">
-      <div class="hs-accordion-group pb-0 px-2 pt-2 w-full flex flex-col flex-wrap" data-hs-accordion-always-open>
-        <ul class="space-y-1">
-
-          @for (route of routes; track $index) {
-
-            <sidebar-item [linkInfo]="route"></sidebar-item>
-
-          }
-
-        <button class="btn btn-secondary btn-lg mt-4" onclick="my_modal_1.showModal()">Crear nuevo ticket</button>
-        <!-- <button class="btn btn-secondary btn-lg mt-4" (click)="test()">Crear nuevo ticket</button> -->
-        <new-ticket></new-ticket>
-
-        <button class="btn bg-red-700 btn-lg mt-60 hover:bg-red-800 text-stone-50 border-red-600" (click)="logOut()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13.496 21H6.5c-1.105 0-2-1.151-2-2.571V5.57c0-1.419.895-2.57 2-2.57h7M16 15.5l3.5-3.5L16 8.5m-6.5 3.496h10"/></svg>
-          Cerrar Sesión
-        </button>
-        </ul>
-      </div>
-    </nav>
-
-    <!-- End Body -->
+<div class="navbar bg-neutral-950 shadow-sm gap-6 h-20 fixed transition-transform">
+  <div class="flex-none">
+    <button class="btn btn-square btn-ghost">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-5 w-5 stroke-current"> <path  fill="#a42a2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path> </svg>
+    </button>
   </div>
+
+  <div class="flex-1 ">
+    <a routerLink="/Home/MainPage">
+      <img src="./assets/VantecLogoBlanco.png" alt="Vantec_Logo">
+    </a>
+  </div>
+
+  <div class="flex-1">
+    @if (this.currentCustomer()) {
+      <a class="text-white text-2xl">{{currentCustomer()[0]}}</a>
+    }
+  </div>
+
+  <div class="flex">
+    <div class="grid grid-cols-2">
+      <p class="text-2xl text-blue-500 mr-2">Time Zone:<span class="text-white m-1">UTC-6</span></p>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" class="mt-1"><g fill="none" stroke="#1d4ed8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12s4.477 10 10 10"/><path d="M13 2.05S16 6 16 12m-5 9.95S8 18 8 12s3-9.95 3-9.95M2.63 15.5H12m-9.37-7h18.74m-2.37 9V19h1.5"/><path d="M19 23a4 4 0 1 0 0-8a4 4 0 0 0 0 8"/></g></svg>
+    </div>
+
+  </div>
+
 </div>
-<!-- End Sidebar -->

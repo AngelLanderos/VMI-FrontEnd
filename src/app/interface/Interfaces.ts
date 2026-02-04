@@ -53,10 +53,10 @@ export interface User {
 
 export interface GeneralInbound {
   _id: {
-    InboundFolio: string,
-    Container: string,
-    Customer: string,
-    InboundDate: Date,
+     InboundFolio: string,
+  RequirementFolio: string,
+  InboundDate: Date,
+  Customer: string
   }
 };
 
@@ -271,6 +271,7 @@ export interface LandingPartNumberResponse {
       totalParts: number,
       SNP: number,
       boxQuantity: number,
+      unitPrice:number
 }
 
 export interface CustomerResponse {
@@ -286,6 +287,7 @@ export interface CatalogItems {
 
 export interface SelectedPartNumber extends CatalogItems {
   TotalQuantity: number;
+  UnitPrice: number;
 }
 
 export interface InboundsByCustomerAndOtherData {
@@ -387,6 +389,7 @@ interface partNumber {
   SNP: number;
   boxQuantity: number;
   Code: number;
+  unitPrice: number;
   ajust:[],
   receivedQuantity: number;
 };

@@ -1,58 +1,56 @@
-<div class="mb-3 grid grid-cols-2">
+<div class="mb-3 grid grid-cols-2 items-center">
 
-  <div>
+  <div class="flex gap-2 items-center">
+
     @if (userCustomers().length > 1) {
       <select
         class="select w-1/2"
-        (change)="selectCustomer.set($any($event.target).value)"
-      >
+        (change)="selectedCustomer.set($any($event.target).value)">
         <option value="">All customers</option>
+        @for (customer of userCustomers(); track customer) {
+          <option [value]="customer">{{ customer }}</option>
+        }
+      </select>
+    }
 
-        @for (customer of userCustomers(); track $index) {
-          <option [value]="customer">
-            {{ customer }}
+    @if (isVantecUser()) {
+      <select
+        class="select w-1/2"
+        (change)="selectedCustomer.set($any($event.target).value)">
+        <option value="">All customers</option>
+        @for (customer of allCustomers(); track customer.customerName) {
+          <option [value]="customer.customerName">
+            {{ customer.customerName }}
           </option>
         }
       </select>
-
-
-
     }
 
-    @if(isVantecUser()){
-      <select
-        class="select w-1/2"
-        (change)="selectCustomer.set($any($event.target).value)"
-      >
-      <option value="">All customers</option>
-
-      @for (customer of allCustomers(); track $index) {
-        <option [value]="customer.customerName">
-          {{ customer.customerName }}
-        </option>
-      }
-
-      </select>
-    }
-
-    <label class="input flex-1 ml-2">
+    <label class="input flex-1">
       <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
       </svg>
-      <input type="search" placeholder="Search part number" (input)="filterText.set($any($event.target).value)" />
+      <input
+        type="search"
+        placeholder="Search part number"
+        (input)="filterText.set($any($event.target).value)" />
     </label>
+
   </div>
 
-  <div>
-    <button class="btn w-1/4 h-10 bg-green-700 border-green-700 hover:bg-green-800 hover:border-green-800 text-white flex-1 ml-2" (click)="exportData()">
-      Export data
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M14 11a3 3 0 0 1-3-3V4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-8zm-2-3a2 2 0 0 0 2 2h3.59L12 4.41zM7 3h5l7 7v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3" stroke-width="0.5" stroke="#fff"/></svg>
-    </button>
+  <div class="flex justify-end gap-2">
+
     <button
-      class="btn w-1/4 h-10 bg-red-900 border-red-900 hover:bg-red-800 hover:border-red-900 text-white flex-1 ml-3"
+      class="btn bg-green-700 text-white border-green-700 hover:bg-green-800"
+      (click)="exportData()">
+      Export data
+    </button>
+
+    <button
+      class="btn bg-red-900 text-white border-red-900 hover:bg-red-950"
       routerLink="/dashboard/outbounds">
-      Outbound
+      Outbounds
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
         <path fill="#fff"
           d="M13.694 5.5h.02a.5.5 0 0 1 0 1c-1.287 0-2.282 0-3.077.064c-.796.063-1.336.187-1.734.4A4.2 4.2 0 0 0 7.12 8.839c-.21.433-.328.956-.388 1.727c-.06.777-.06 1.762-.06 3.114v.713l1.546-1.547a.5.5 0 0 1 .707.708l-2.4 2.4a.5.5 0 0 1-.724-.019l-2.172-2.4a.5.5 0 0 1 .742-.67l1.3 1.437v-.644c0-1.325 0-2.35.064-3.17c.065-.829.197-1.492.485-2.085a5.2 5.2 0 0 1 2.212-2.32c.58-.311 1.283-.449 2.126-.516c.84-.067 1.873-.067 3.136-.067m4.147 2.4a.5.5 0 0 1 .358.165l2.172 2.4a.5.5 0 0 1-.742.67l-1.3-1.437v.644c0 1.326 0 2.35-.064 3.17c-.065.829-.197 1.492-.485 2.085a5.2 5.2 0 0 1-2.212 2.32c-.58.311-1.283.449-2.126.516c-.839.067-1.873.067-3.136.067h-.02a.5.5 0 0 1 0-1c1.287 0 2.282 0 3.077-.064c.796-.063 1.336-.187 1.734-.4a4.2 4.2 0 0 0 1.784-1.875c.21-.434.327-.956.387-1.727c.06-.777.06-1.762.06-3.114v-.713l-1.546 1.547a.5.5 0 0 1-.707-.708l2.4-2.4a.5.5 0 0 1 .366-.146"
@@ -64,85 +62,88 @@
           stroke-width="0.5" stroke="#fff" />
       </svg>
     </button>
+
   </div>
 
 </div>
 
-@if(filteredOutbounds().length === 0 && !isLoading()){
-<div class="w-1/3 bg-neutral-800 rounded grid grid-cols-2 justify-self-center p-2">
-  <div class="justify-center">
-    <h1 class="text-2xl ml-2 font-semibold text-white">Not outbounds to show</h1>
-  </div>
-  <div class="justify-self-center">
-    <svg xmlns="http://www.w3.org/2000/svg" width="65" height="65" viewBox="0 0 24 24">
-      <g fill="none" stroke="#a42a2a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1">
-        <path
-          d="m2 2l20 20M12.5 8.5H15c2.828 0 4.243 0 5.121.879c.879.878.879 2.293.879 5.121V17M8.5 8.5H3v7c0 2.828 0 4.243.879 5.121c.878.879 2.293.879 5.121.879h6c2.828 0 4.243 0 5.121-.879" />
-        <path d="M15 8.5V4.118a1.618 1.618 0 0 0-2.342-1.447L8.666 4.667M3 8.5c0-.613.346-1.173.894-1.447L6 6" />
-      </g>
-    </svg>
-  </div>
-</div>
-}
+@if (showPagination()) {
+  <div class="flex justify-end mb-3">
+    <div class="join">
+      <button
+        class="join-item btn btn-sm"
+        (click)="prevPage()"
+        [disabled]="currentPage() === 1">«</button>
 
-@if(isLoading()){
-  <div class="w-1/3rounded grid grid-cols-2 justify-self-center p-2">
-    <div class="justify-center">
-      <span class="loading loading-dots loading-xl text-error"></span>
-    </div>
-  </div>
-}
-
-<div class="grid
-
-            grid-cols-1 sm:grid-cols-2 md:grid-cols-3
-            lg:grid-cols-4
-            gap-2
-            w-full">
-
-
-
-
-  @for (outbound of filteredOutbounds(); track $index) {
-
-  <div class="card bg-base-100 shadow-lg
-              min-h-[10rem]   <!-- altura mínima -->
-              flex flex-col">
-
-    <div class="card-body flex flex-col p-4 h-full">
-
-      <h1 class="text-black text-lg md:text-xl font-semibold mb-2">
-        Container:
-        <span class="font-bold text-blue-500">
-          {{ outbound._id.PartNumber}}
-        </span>
-      </h1>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-1">
-        <h3 class="text-neutral-900 text-sm md:text-lg font-semibold">
-          <span class="text font-bold text-red-900">   Total:</span>
-          {{ outbound.Total}}
-        </h3>
-
-        @if (userCustomers().length > 1 || isVantecUser()) {
-          <h3 class="text-red-900 text-sm md:text-lg font-semibold">
-            {{ outbound._id.Customer}}
-          </h3>
-        }
-      </div>
-
-      <!-- Spacer automático -->
-      <div class="flex-grow"></div>
+      @for (page of [].constructor(totalPages()); let i = $index; track page) {
+        <button
+          class="join-item btn btn-sm"
+          [class.btn-active]="currentPage() === i + 1"
+          (click)="goToPage(i + 1)">
+          {{ i + 1 }}
+        </button>
+      }
 
       <button
-        class="btn w-full bg-[#a42a2a] text-white border-[#a42a2a]" (click)="showPartNumberDetails(outbound._id.Customer, outbound._id.PartNumber, true)">
-        Details
-      </button>
-
+        class="join-item btn btn-sm"
+        (click)="nextPage()"
+        [disabled]="currentPage() === totalPages()">»</button>
     </div>
   </div>
-
 }
 
+@if (isLoading()) {
+  <div class="flex justify-center mt-10">
+    <span class="loading loading-dots loading-xl text-error"></span>
+  </div>
+}
+
+@if (!isLoading() && filteredOutbounds().length === 0) {
+ <div class="text-center text-2xl text-white mt-10 text-neutral-900">
+    No outbounds to show
+  </div>
+}
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+
+  @for (outbound of pagedOutbounds(); track outbound._id.PartNumber) {
+
+    <div class="card bg-base-100 shadow-lg min-h-[10rem]">
+      <div class="card-body p-4 flex flex-col">
+
+        <h2 class="font-semibold text-lg">
+          <span class="text-blue-500 font-bold">
+            {{ outbound._id.PartNumber }}
+          </span>
+        </h2>
+
+        <div class="flex justify-between">
+          <span class="font-semibold text-red-900">
+            Total: {{ outbound.Total }}
+          </span>
+
+          @if (userCustomers().length > 1 || isVantecUser()) {
+            <span class="text-red-900 font-semibold">
+              {{ outbound._id.Customer }}
+            </span>
+          }
+        </div>
+
+        <div class="flex-grow"></div>
+
+        <button
+          class="btn bg-[#a42a2a] text-white w-full"
+          (click)="showPartNumberDetails(
+            outbound._id.Customer,
+            outbound._id.PartNumber,
+            true
+          )">
+          Details
+        </button>
+
+      </div>
+    </div>
+
+  }
 
 </div>

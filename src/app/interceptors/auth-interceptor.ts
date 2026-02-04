@@ -1,47 +1,59 @@
-import { HttpHandler, HttpInterceptor, HttpRequest } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import { AuthService } from "../services/auth.service";
-import { catchError, switchMap, throwError } from "rxjs";
+import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { AuthService } from '../services/auth.service';
+import { catchError, switchMap, throwError } from 'rxjs';
+import {shouldSkipAuth} from '../helpers/whiteList'
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
+export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
 
-  private authService = inject(AuthService);
+  // 1️⃣ Skip endpoints públicos
+  if (shouldSkipAuth(req.url)) {
+    return next(req);
+  }
 
-  intercept(req: HttpRequest<any>, next: HttpHandler) {
-    const token = this.authService.getAccessToken();
+  const authService = inject(AuthService);
+  const token = authService.getAccessToken();
 
-    let authReq = req;
-    if (token) {
-      authReq = req.clone({
-        setHeaders: {
-          Authorization: `Bearer ${token}`
-        }
-      });
+  // 2️⃣ Si NO hay token, no intentes refrescar
+  if (!token) {
+    return next(req);
+  }
+
+  // 3️⃣ Clonar request con token
+  const authReq = req.clone({
+    setHeaders: {
+      Authorization: `Bearer ${token}`
     }
+  });
 
-    return next.handle(authReq).pipe(
-      catchError(error => {
-        if (error.status === 401) {
-          return this.authService.refreshToken().pipe(
-            switchMap(res => {
-              const retryReq = req.clone({
-                setHeaders: {
-                  Authorization: `Bearer ${res.token}`
-                }
-              });
-              return next.handle(retryReq);
-            }),
-            catchError(() => {
-              this.authService.clearSession();
-              return throwError(() => error);
-            })
-          );
-        }
+  return next(authReq).pipe(
+    catchError(error => {
 
-        return throwError(() => error);
-      })
-    );
-  };
+      // 4️⃣ Solo refrescar si:
+      // - Es 401
+      // - NO es refresh
+      if (error.status === 401 && !req.url.includes('/auth/refresh')) {
 
-}
+        return authService.refreshToken().pipe(
+          switchMap(res => {
+            authService.setAccessToken(res.token);
+
+            const retryReq = req.clone({
+              setHeaders: {
+                Authorization: `Bearer ${res.token}`
+              }
+            });
+
+            return next(retryReq);
+          }),
+          catchError(() => {
+            authService.clearSession();
+            return throwError(() => error);
+          })
+        );
+      }
+
+      return throwError(() => error);
+    })
+  );
+};

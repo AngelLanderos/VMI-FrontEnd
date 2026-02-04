@@ -1,11 +1,23 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { InventoryService } from '../../services/Inventory.service';
-import { CustomerResponse, GeneralInventory } from '../../interface/Interfaces';
-import { Router } from '@angular/router';
-import { CustomerService } from '../../services/Customer.service';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
+
+import { InventoryService } from '../../services/Inventory.service';
+import { CustomerService } from '../../services/Customer.service';
+import { UserStoreService } from '../../services/user-store.service';
+
+import {
+  CustomerResponse,
+  GeneralInventory
+} from '../../interface/Interfaces';
 
 @Component({
   selector: 'app-inventory',
@@ -13,61 +25,122 @@ import Swal from 'sweetalert2';
 })
 export class Inventory {
 
-  private router = inject(Router);
+  /* ──────────────────────
+   * DEPENDENCIES
+   * ────────────────────── */
   private inventoryService = inject(InventoryService);
   private customerService = inject(CustomerService);
+  private userStore = inject(UserStoreService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
+  /* ──────────────────────
+   * STATE
+   * ────────────────────── */
   allGeneralInventoryLogs = signal<GeneralInventory[]>([]);
-  userCustomers = signal<string[]>([]);
   allCustomers = signal<CustomerResponse[]>([]);
-  selectCustomer = signal<string>('')
-  isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
+  userCustomers = signal<string[]>([]);
+
+  selectedCustomer = signal<string>('');
   filterText = signal<string>('');
   isLoading = signal<boolean>(false);
 
+  /* ──────────────────────
+   * PAGINATION
+   * ────────────────────── */
+  pageSize = 12;
+  currentPage = signal<number>(1);
+
+  /* ──────────────────────
+   * USER DATA
+   * ────────────────────── */
+  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
+  storedCustomers = computed(() => this.userStore.user()?.customer ?? []);
+  isVantecUser = computed(() =>
+    this.userCustomers().includes('VANTEC')
+  );
+
+  /* ──────────────────────
+   * FILTERED DATA
+   * ────────────────────── */
   filteredInventoryLogs = computed(() => {
-    const inventoryLogs = this.allGeneralInventoryLogs();
-    const customer = this.selectCustomer();
-    const text = this.filterText().toLowerCase()
+    const logs = this.allGeneralInventoryLogs();
+    const customer = this.selectedCustomer();
+    const text = this.filterText().toLowerCase();
 
-      if(!inventoryLogs){
-        return []
-      };
+    if (!logs?.length) return [];
 
-    return inventoryLogs.filter(inventoryLog =>{
-      const matchCustomer = !customer || inventoryLog._id.Customer === customer;
-      const matchText = !text || inventoryLog._id.PartNumber.toLowerCase().includes(text);
+    return logs.filter(log => {
+      const matchCustomer =
+        !customer || log._id.Customer === customer;
+
+      const matchText =
+        !text ||
+        log._id.PartNumber.toLowerCase().includes(text);
 
       return matchCustomer && matchText;
     });
-});
+  });
 
+  /* ──────────────────────
+   * PAGED DATA
+   * ────────────────────── */
+  totalPages = computed(() =>
+    Math.ceil(this.filteredInventoryLogs().length / this.pageSize)
+  );
+
+  pagedInventoryLogs = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredInventoryLogs().slice(
+      start,
+      start + this.pageSize
+    );
+  });
+
+  showPagination = computed(() =>
+    this.filteredInventoryLogs().length > this.pageSize
+  );
+
+  /* ──────────────────────
+   * EFFECTS
+   * ────────────────────── */
+  constructor() {
+    // Reset pagination when filters change
+    effect(() => {
+      this.selectedCustomer();
+      this.filterText();
+      this.currentPage.set(1);
+    });
+  }
+
+  /* ──────────────────────
+   * LIFECYCLE
+   * ────────────────────── */
   ngOnInit() {
     this.loadData();
   }
 
+  /* ──────────────────────
+   * DATA LOAD
+   * ────────────────────── */
   private loadData() {
-
-    const storedCustomers = localStorage.getItem('customer');
-    const VMIToken = localStorage.getItem('VMIToken') ?? '';
-
-    const customers = storedCustomers ? JSON.parse(storedCustomers) : [];
-    this.userCustomers.set(customers);
-
     this.isLoading.set(true);
+    this.userCustomers.set(this.storedCustomers());
 
     const inventory$ = this.inventoryService
-    .getGeneralInventory(customers, VMIToken)
-    .pipe(
-    catchError(() =>
-      of({
-        message: 'Error',
-        status: 500,
-        data: [] as GeneralInventory[],
-      })
-    )
-  );
-
+      .getGeneralInventory(
+        this.userCustomers(),
+        this.VMIToken()
+      )
+      .pipe(
+        catchError(() =>
+          of({
+            status: 500,
+            message: 'Error',
+            data: [] as GeneralInventory[],
+          })
+        )
+      );
 
     const customers$ = this.customerService
       .getCustomers()
@@ -78,63 +151,81 @@ export class Inventory {
       customers: customers$,
     }).subscribe({
       next: ({ inventory, customers }) => {
-        this.isLoading.set(false);
+        inventory! ? this.allGeneralInventoryLogs.set(inventory.data ?? []) : [];
+        customers! ? this.allCustomers.set(customers) : [];
 
-
-        this.allGeneralInventoryLogs.set(inventory.data as GeneralInventory[]);
-        this.allCustomers.set(customers as CustomerResponse[]);
-      },
-      error: error => {
         this.isLoading.set(false);
-        console.error('Error loading data', error)
       },
+      error: () => this.isLoading.set(false),
     });
   }
 
-  showInventoryList(partNumber: string, customer: string) {
-    this.router.navigate(['/dashboard/inventoryList', partNumber, customer]);
+  /* ──────────────────────
+   * PAGINATION ACTIONS
+   * ────────────────────── */
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
   }
 
+  prevPage() {
+    this.goToPage(this.currentPage() - 1);
+  }
 
-   exportData() {
-      const inventoryLogs = this.allGeneralInventoryLogs() ?? [];
+  nextPage() {
+    this.goToPage(this.currentPage() + 1);
+  }
 
-      Swal.fire({
-        title: 'Confirmation',
-        icon: 'question',
-        text: 'Download information',
-        showConfirmButton: true,
-        showCancelButton: true,
-        cancelButtonColor: '#a42a2a',
-        confirmButtonColor: '#166534',
-        confirmButtonText: 'Confirm',
-      }).then((res) => {
-        if (res.isConfirmed) {
+  /* ──────────────────────
+   * NAVIGATION
+   * ────────────────────── */
+  showInventoryList(partNumber: string, customer: string) {
+    this.router.navigate(
+      [partNumber],
+      {
+        relativeTo: this.route,
+        queryParams: customer ? { customer } : undefined,
+      }
+    );
+  }
 
-              const VMIToken = localStorage.getItem('VMIToken') ?? '';
-              const customers = this.userCustomers();
+  /* ──────────────────────
+   * EXPORT
+   * ────────────────────── */
+  exportData() {
+    Swal.fire({
+      title: 'Confirmation',
+      icon: 'question',
+      text: 'Download information',
+      showConfirmButton: true,
+      showCancelButton: true,
+      cancelButtonColor: '#a42a2a',
+      confirmButtonColor: '#166534',
+      confirmButtonText: 'Confirm',
+    }).then(res => {
+      if (!res.isConfirmed) return;
 
-             this.inventoryService.getInventoryWithDetail(customers,VMIToken).subscribe({
-                      next: (res) => {
-                            const result = res.data;
+      this.inventoryService
+        .getInventoryWithDetail(
+          this.userCustomers(),
+          this.VMIToken()
+        )
+        .subscribe(res => {
+          const worksheet = XLSX.utils.json_to_sheet(res.data);
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            'Inventory'
+          );
 
-                            const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(result);
-
-                            const workbook: XLSX.WorkBook = XLSX.utils.book_new();
-
-                            XLSX.utils.book_append_sheet(workbook, worksheet, 'Inventory');
-
-                            XLSX.writeFile(
-                              workbook,
-                              `Inventory_${new Date().toISOString().slice(0, 10)}.xlsx`
-                            );
-                      },
-                      error: (error) => {
-                        console.log(error);
-                      }
-              })
-
-        }
-      });
-    }
+          XLSX.writeFile(
+            workbook,
+            `Inventory_${new Date()
+              .toISOString()
+              .slice(0, 10)}.xlsx`
+          );
+        });
+    });
+  }
 }

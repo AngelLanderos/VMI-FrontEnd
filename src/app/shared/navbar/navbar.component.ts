@@ -1,57 +1,25 @@
-import { Component, inject, input } from '@angular/core';
-import { SidebarHeaderComponent } from './sidebar-header/sidebar-header.component';
-import { SidebarItemComponent } from './sidebar-item/sidebar-item.component';
-import { RouteInfo } from '../../interface/TicketInterfaces';
-import { NewTicketComponent } from "../../tickets/new-ticket/new-ticket.component";
+import { Component, computed, inject, input } from '@angular/core';
+import { RouteInfo } from '../../interface/Interfaces';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2'
-
+import { UserStoreService } from '../../services/user-store.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [SidebarHeaderComponent, SidebarItemComponent, NewTicketComponent],
+  imports: [],
   templateUrl: './navbar.component.html',
 })
 
 export class NavbarComponent {
 
+  private userStore = inject(UserStoreService);
+
   currentUserName = input.required();
+  currentCustomer = computed(() => this.userStore.user()?.customer!);
   router = inject(Router);
 
-  routes : RouteInfo[] = [
-     {
-      path: '/dashboard/ticketManagment',
-      title: 'Inicio'
-     },
-     {
-      path: '/dashboard/userManagment',
-       title: 'Usuarios'
-     }
-    //  ,
-    //  {
-    //   path: '/dashboard/stats',
-    //   title: 'Estadisticas'
-    //  }
-  ]
+  ngOnInit(){
 
-  logOut() {
-    Swal.fire({
-      title: 'Cerrar sesión',
-      icon: 'question',
-      showCancelButton: true,
-      showConfirmButton: true,
-      confirmButtonColor: '#f85956ff',
-      cancelButtonColor: 'gray',
-      confirmButtonText: 'Confirmar',
-      cancelButtonText: 'Cancelar'
-    }).then(
-      (res) => {
-        if(res.isConfirmed){
-          localStorage.clear();
-          this.router.navigate(['/login'])
-        }
-      }
-    )
   }
 
 }

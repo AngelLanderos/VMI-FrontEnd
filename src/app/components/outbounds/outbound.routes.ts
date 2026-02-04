@@ -6,11 +6,11 @@ export const InboundRoutes : Routes = [
       loadComponent: () => import('./outbounds.component').then(m => m.Outbounds)
     },
     {
-      path: ':id',
-      loadChildren: () => import('./outboundList/outboundList').then(m => m.OutboundList)
+      path: 'part-numbers',
+      loadComponent: () => import('./outbound-part-numbers/outbound-part-numbers.component').then(m => m.OutboundPartNumbersComponent)
     },
     {
-      path: ':id/part-numbers',
-      loadComponent: () => import('./outbound-part-numbers/outbound-part-numbers.component').then(m => m.OutboundPartNumbersComponent)
+      path: ':id',
+      loadComponent: () => import('./outboundList/outboundList').then(m => m.OutboundList)
     }
 ];

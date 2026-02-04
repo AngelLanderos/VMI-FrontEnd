@@ -1,136 +1,207 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { InboundService } from '../../services/Inbound.service';
-import { CustomerResponse, GeneralInbound } from '../../interface/Interfaces';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
-import { CustomerService } from '../../services/Customer.service';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 
+import { InboundService } from '../../services/Inbound.service';
+import { CustomerService } from '../../services/Customer.service';
+import { UserStoreService } from '../../services/user-store.service';
+
+import {
+  CustomerResponse,
+  GeneralInbound
+} from '../../interface/Interfaces';
+
 @Component({
   selector: 'app-inbounds',
+  standalone: true,
   imports: [DatePipe, RouterLink],
   templateUrl: './inbounds.html',
 })
 export class Inbounds {
-  private router = inject(Router);
+
+  /* ──────────────────────
+   * DEPENDENCIES
+   * ────────────────────── */
   private inboundService = inject(InboundService);
   private customerService = inject(CustomerService);
+  private userStore = inject(UserStoreService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
+  /* ──────────────────────
+   * STATE
+   * ────────────────────── */
   allGeneralInbounds = signal<GeneralInbound[]>([]);
-  userCustomers = signal<string[]>([]);
   allCustomers = signal<CustomerResponse[]>([]);
-  selectCustomer = signal<string>('');
-  isPartNumberView = signal<boolean>(false);
+  userCustomers = signal<string[]>([]);
+  selectedCustomer = signal<string>('');
   isLoading = signal<boolean>(false);
 
-  isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
+  /* ──────────────────────
+   * PAGINATION
+   * ────────────────────── */
+  pageSize = 12;
+  currentPage = signal<number>(1);
 
-  filteredInbounds = computed(() => {
-  const inbounds = this.allGeneralInbounds();
-  const customer = this.selectCustomer();
-
-    if(!inbounds){
-      return []
-    }
-
-  return inbounds.filter(inbound =>
-    !customer || inbound._id.Customer === customer
+  /* ──────────────────────
+   * USER DATA
+   * ────────────────────── */
+  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
+  storedCustomers = computed(() => this.userStore.user()?.customer ?? []);
+  isVantecUser = computed(() =>
+    this.userCustomers().includes('VANTEC')
   );
-});
 
+  /* ──────────────────────
+   * FILTERED DATA
+   * ────────────────────── */
+  filteredInbounds = computed(() => {
+    const inbounds = this.allGeneralInbounds();
+    const customer = this.selectedCustomer();
 
- ngOnInit() {
-  this.loadData();
-}
+    if (!inbounds?.length) return [];
 
-private loadData() {
-  const storedCustomers = localStorage.getItem('customer');
-  const VMIToken = localStorage.getItem('VMIToken') ?? '';
-
-  const customers = storedCustomers ? JSON.parse(storedCustomers) : [];
-  this.userCustomers.set(customers);
-
-  this.isLoading.set(true);
-
-  const inbounds$ = customers.length
-    ? this.inboundService
-    .getGeneralInbounds(customers, VMIToken)
-    .pipe(
-      catchError(() => of([])))
-    : of([]);
-
-  const customers$ = this.customerService
-    .getCustomers()
-    .pipe(catchError(() => of([])));
-
-  forkJoin({
-    inbounds: inbounds$,
-    customers: customers$,
-  }).subscribe({
-    next: ({ inbounds, customers }) => {
-
-      this.isLoading.set(false);
-      this.allGeneralInbounds.set(inbounds.data);
-
-      this.allCustomers.set(customers);
-    },
-    error: (error) => {
-      this.isLoading.set(false);
-      console.error('Error loading data', error);
-    },
+    return customer
+      ? inbounds.filter(i => i._id.Customer === customer)
+      : inbounds;
   });
-}
 
-  showInboundList(inboundFolio: string, customer: string, isPartNumber:boolean) {
-    this.router.navigate(['/dashboard/inboundList', inboundFolio,customer,isPartNumber]);
+  /* ──────────────────────
+   * PAGED DATA
+   * ────────────────────── */
+  totalPages = computed(() =>
+    Math.ceil(this.filteredInbounds().length / this.pageSize)
+  );
+
+  pagedInbounds = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredInbounds().slice(start, start + this.pageSize);
+  });
+
+  showPagination = computed(() =>
+    this.filteredInbounds().length > this.pageSize
+  );
+
+  /* ──────────────────────
+   * EFFECTS
+   * ────────────────────── */
+  constructor() {
+    // Reset page when filter changes
+    effect(() => {
+      this.selectedCustomer();
+      this.currentPage.set(1);
+    });
+  }
+
+  /* ──────────────────────
+   * LIFECYCLE
+   * ────────────────────── */
+  ngOnInit() {
+    this.loadData();
+  }
+
+  /* ──────────────────────
+   * DATA LOAD
+   * ────────────────────── */
+  private loadData() {
+    this.isLoading.set(true);
+    this.userCustomers.set(this.storedCustomers());
+
+    const inbounds$ = this.userCustomers().length
+      ? this.inboundService
+          .getGeneralInbounds(this.userCustomers(), this.VMIToken())
+          .pipe(catchError(() => of({ data: [] })))
+      : of({ data: [] });
+
+    const customers$ = this.customerService
+      .getCustomers()
+      .pipe(catchError(() => of([])));
+
+    forkJoin({
+      inbounds: inbounds$,
+      customers: customers$,
+    }).subscribe({
+      next: ({ inbounds, customers }) => {
+        inbounds! ? this.allGeneralInbounds.set(inbounds.data ?? []) : [];
+        customers! ? this.allCustomers.set(customers) : [];
+        this.isLoading.set(false);
+      },
+      error: () => this.isLoading.set(false),
+    });
   };
 
-   exportData() {
+  /* ──────────────────────
+   * PAGINATION ACTIONS
+   * ────────────────────── */
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
+  }
 
-      // const inbounds = this.allGeneralInbounds() ?? [];
+  prevPage() {
+    this.goToPage(this.currentPage() - 1);
+  }
 
-      Swal.fire({
-        title: 'Confirmation',
-        icon: 'question',
-        text: 'Download information',
-        showConfirmButton: true,
-        showCancelButton: true,
-        cancelButtonColor: '#a42a2a',
-        confirmButtonColor: '#166534',
-        confirmButtonText: 'Confirm',
-      }).then((res) => {
-        if (res.isConfirmed) {
+  nextPage() {
+    this.goToPage(this.currentPage() + 1);
+  }
 
-          const VMIToken = localStorage.getItem('VMIToken') ?? '';
-          const customers = this.userCustomers();
-
-          this.inboundService.getInboundsWithDetail(customers,VMIToken,false).subscribe({
-            next: (res) => {
-
-                const result = res.data;
-
-                const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(result);
-
-                const workbook: XLSX.WorkBook = XLSX.utils.book_new();
-
-                XLSX.utils.book_append_sheet(workbook, worksheet, 'Inbounds');
-
-                XLSX.writeFile(
-                  workbook,
-                  `Inbounds_${new Date().toISOString().slice(0, 10)}.xlsx`
-                );
-
-            },
-            error: (error) => {
-              console.log(error);
-            }
-          });
-
-
-
+  /* ──────────────────────
+   * NAVIGATION
+   * ────────────────────── */
+  showInboundList(folio: string, customer: string, isPartNumber: boolean) {
+    this.router.navigate(
+      [folio],
+      {
+        relativeTo: this.route,
+        queryParams: {
+          customer,
+          isPartNumber
         }
-      });
-    }
+      }
+    );
+  }
+
+  /* ──────────────────────
+   * EXPORT
+   * ────────────────────── */
+  exportData() {
+    Swal.fire({
+      title: 'Confirmation',
+      icon: 'question',
+      text: 'Download information',
+      showConfirmButton: true,
+      showCancelButton: true,
+      confirmButtonText: 'Confirm',
+      cancelButtonColor: '#a42a2a',
+      confirmButtonColor: '#166534',
+    }).then(res => {
+      if (!res.isConfirmed) return;
+
+      this.inboundService
+        .getInboundsWithDetail(
+          this.userCustomers(),
+          this.VMIToken(),
+          false
+        )
+        .subscribe(res => {
+          const worksheet = XLSX.utils.json_to_sheet(res.data);
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, 'Inbounds');
+          XLSX.writeFile(
+            workbook,
+            `Inbounds_${new Date().toISOString().slice(0, 10)}.xlsx`
+          );
+        });
+    });
+  };
 }

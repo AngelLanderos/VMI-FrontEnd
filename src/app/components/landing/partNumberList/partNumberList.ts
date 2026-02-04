@@ -8,10 +8,11 @@ import {
 import { CatalogService } from '../../../services/Catalog.service';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
+import { CurrencyPipe } from '@angular/common';
 
 @Component({
   selector: 'part-number-list',
-  imports: [],
+  imports: [CurrencyPipe],
   templateUrl: './partNumberList.html',
 })
 export class PartNumberList {
@@ -23,7 +24,7 @@ export class PartNumberList {
   isLoading = signal(false);
 
   landingPartNumberEffect = effect(() => {
-    const id = this.currentLanding()!.ID;
+    const id = this.currentLanding()?.ID;
 
     if (!id) return;
 
@@ -90,8 +91,10 @@ export class PartNumberList {
           ConfirmationDate: stage.confirmationDate,
           PartNumber: partNumber.partNumber,
           SNP: partNumber.SNP,
-          TotalQuantity: partNumber.totalParts,
           Boxes: partNumber.boxQuantity,
+          TotalQuantity: partNumber.totalParts,
+          UnitPrice: partNumber.unitPrice,
+          Total: partNumber.totalParts * partNumber.unitPrice
         }));
 
         if (!dataToExport.length) {

@@ -1,14 +1,21 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import * as XLSX from 'xlsx';
+import Swal from 'sweetalert2';
 
 import { OutboundService } from '../../services/Outbound.service';
 import { CustomerService } from '../../services/Customer.service';
+import { UserStoreService } from '../../services/user-store.service';
 
 import { CustomerResponse, GeneralOutbound } from '../../interface/Interfaces';
-import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-outbounds',
@@ -18,118 +25,177 @@ import Swal from 'sweetalert2';
 })
 export class Outbounds {
 
-  private router = inject(Router);
+  /* ──────────────────────
+   * DEPENDENCIES
+   * ────────────────────── */
   private outboundService = inject(OutboundService);
   private customerService = inject(CustomerService);
+  private userStore = inject(UserStoreService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
+  /* ──────────────────────
+   * STATE
+   * ────────────────────── */
   allGeneralOutbounds = signal<GeneralOutbound[]>([]);
-  userCustomers = signal<string[]>([]);
   allCustomers = signal<CustomerResponse[]>([]);
-  selectCustomer = signal<string>('')
-  isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
+  userCustomers = signal<string[]>([]);
+  selectedCustomer = signal<string>('');
   isLoading = signal<boolean>(false);
 
-  filteredOutbounds = computed(() => {
-  const outbounds = this.allGeneralOutbounds();
-  const customer = this.selectCustomer();
+  /* ──────────────────────
+   * PAGINATION
+   * ────────────────────── */
+  pageSize = 12;
+  currentPage = signal<number>(1);
 
-    if(!outbounds){
-      return []
-    }
-
-  return outbounds.filter(outbound =>
-    !customer || outbound._id.Customer === customer
+  /* ──────────────────────
+   * USER DATA
+   * ────────────────────── */
+  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
+  storedCustomers = computed(() => this.userStore.user()?.customer ?? []);
+  isVantecUser = computed(() =>
+    this.userCustomers().includes('VANTEC')
   );
-});
 
+  /* ──────────────────────
+   * FILTERED DATA
+   * ────────────────────── */
+  filteredOutbounds = computed(() => {
+    const outbounds = this.allGeneralOutbounds();
+    const customer = this.selectedCustomer();
+
+    if (!outbounds?.length) return [];
+
+    return customer
+      ? outbounds.filter(o => o._id.Customer === customer)
+      : outbounds;
+  });
+
+  /* ──────────────────────
+   * PAGED DATA
+   * ────────────────────── */
+  totalPages = computed(() =>
+    Math.ceil(this.filteredOutbounds().length / this.pageSize)
+  );
+
+  pagedOutbounds = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredOutbounds().slice(start, start + this.pageSize);
+  });
+
+  showPagination = computed(() =>
+    this.filteredOutbounds().length > this.pageSize
+  );
+
+  /* ──────────────────────
+   * EFFECTS
+   * ────────────────────── */
+  constructor() {
+    // Reset page when filter changes
+    effect(() => {
+      this.selectedCustomer();
+      this.currentPage.set(1);
+    });
+  }
+
+  /* ──────────────────────
+   * LIFECYCLE
+   * ────────────────────── */
   ngOnInit() {
-    //TODO Obtener token de acceso a API
     this.loadData();
   }
 
+  /* ──────────────────────
+   * DATA LOAD
+   * ────────────────────── */
   private loadData() {
+    this.isLoading.set(true);
+    this.userCustomers.set(this.storedCustomers());
 
-  const storedCustomers = localStorage.getItem('customer');
-  const customers = storedCustomers ? JSON.parse(storedCustomers) : [];
-  this.userCustomers.set(customers);
+    const outbounds$ = this.userCustomers().length
+      ? this.outboundService
+          .getOutbounds(this.userCustomers(), this.VMIToken())
+          .pipe(catchError(() => of({ data: [] })))
+      : of({ data: [] });
 
-  this.isLoading.set(true);
+    const customers$ = this.customerService
+      .getCustomers()
+      .pipe(catchError(() => of([])));
 
-  const VMIToken = localStorage.getItem('VMIToken') ?? '';
-
-  const outbounds$ = customers.length
-    ? this.outboundService
-        .getOutbounds(customers, VMIToken)
-        .pipe(catchError(() => of([])))
-    : of([]);
-
-  const customers$ = this.customerService
-    .getCustomers()
-    .pipe(catchError(() => of([])));
-
-  forkJoin({
-    outbounds: outbounds$,
-    customers: customers$,
-  }).subscribe({
-    next: ({ outbounds, customers }) => {
-      this.isLoading.set(false);
-
-      this.allGeneralOutbounds.set(outbounds.data as GeneralOutbound[]);
-      this.allCustomers.set(customers as CustomerResponse[]);
-    },
-    error: err => {
+    forkJoin({
+      outbounds: outbounds$,
+      customers: customers$,
+    }).subscribe({
+      next: ({ outbounds, customers }) => {
+        outbounds! ? this.allGeneralOutbounds.set(outbounds.data ?? []) : [];
+        customers! ? this.allCustomers.set(customers) : [];
         this.isLoading.set(false);
-
-        console.error('Error loading data', err)
       },
-  });
-};
+      error: () => this.isLoading.set(false),
+    });
+  }
 
-  showOutboundList(outboundFolio: string, customer: string, isPartNumber: boolean) {
-    this.router.navigate(['/dashboard/outboundList', outboundFolio, customer,isPartNumber]);
+  /* ──────────────────────
+   * PAGINATION ACTIONS
+   * ────────────────────── */
+  goToPage(page: number) {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
+  }
+
+  prevPage() {
+    this.goToPage(this.currentPage() - 1);
+  }
+
+  nextPage() {
+    this.goToPage(this.currentPage() + 1);
+  }
+
+  /* ──────────────────────
+   * NAVIGATION
+   * ────────────────────── */
+  showOutboundList(folio: string, customer: string) {
+    this.router.navigate(
+      [folio],
+      {
+        relativeTo: this.route,
+        queryParams: customer ? { customer } : undefined
+      }
+    );
   };
 
-   exportData() {
-      // const outbounds = this.allGeneralOutbounds() ?? [];
+  /* ──────────────────────
+   * EXPORT
+   * ────────────────────── */
+  exportData() {
+    Swal.fire({
+      title: 'Confirmation',
+      icon: 'question',
+      text: 'Download information',
+      showConfirmButton: true,
+      showCancelButton: true,
+      confirmButtonText: 'Confirm',
+      cancelButtonColor: '#a42a2a',
+      confirmButtonColor: '#166534',
+    }).then(res => {
+      if (!res.isConfirmed) return;
 
-      Swal.fire({
-        title: 'Confirmation',
-        icon: 'question',
-        text: 'Download information',
-        showConfirmButton: true,
-        showCancelButton: true,
-        cancelButtonColor: '#a42a2a',
-        confirmButtonColor: '#166534',
-        confirmButtonText: 'Confirm',
-      }).then((res) => {
-        if (res.isConfirmed) {
-
-          const VMIToken = localStorage.getItem('VMIToken') ?? '';
-          const customers = this.userCustomers();
-
-          this.outboundService.getOutboundsWithDetail(customers,VMIToken,false).subscribe({
-            next: (res) => {
-                  const result = res.data;
-                  console.log(result);
-
-                  const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(result);
-
-                  const workbook: XLSX.WorkBook = XLSX.utils.book_new();
-
-                  XLSX.utils.book_append_sheet(workbook, worksheet, 'Outbounds');
-
-                  XLSX.writeFile(
-                    workbook,
-                    `Outbounds_${new Date().toISOString().slice(0, 10)}.xlsx`
-                  );
-            },
-            error: (error) => {
-              console.log(error);
-            }
-          })
-
-        }
-      });
-    }
-
+      this.outboundService
+        .getOutboundsWithDetail(
+          this.userCustomers(),
+          this.VMIToken(),
+          false
+        )
+        .subscribe(res => {
+          const worksheet = XLSX.utils.json_to_sheet(res.data);
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, 'Outbounds');
+          XLSX.writeFile(
+            workbook,
+            `Outbounds_${new Date().toISOString().slice(0, 10)}.xlsx`
+          );
+        });
+    });
+  }
 }

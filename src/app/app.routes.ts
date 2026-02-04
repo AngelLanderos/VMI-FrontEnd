@@ -1,39 +1,62 @@
 import { Routes } from '@angular/router';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
-import { PerfomanceStatsComponent } from './pages/perfomance-stats/perfomance-stats.component';
-import { TicketManagmentComponent } from './pages/ticket-managment/ticket-managment.component';
 import { LoginComponent } from './users/login/login.component';
-import { UserManagmentComponent } from './users/user-managment/user-managment.component';
 
 export const routes: Routes = [
+
+  // 🔐 Login
   {
     path: 'login',
-    component: LoginComponent
+    loadComponent: () =>
+      import('./users/login/login.component')
+        .then(m => m.LoginComponent)
   },
+
+  // 🧱 Dashboard Layout
   {
     path: 'dashboard',
-    component: DashboardComponent,
+    loadComponent: () =>
+      import('./pages/dashboard/dashboard.component')
+        .then(m => m.DashboardComponent),
     children: [
       {
-        path: 'ticketManagment',
-        component: TicketManagmentComponent
+        path: '',
+        redirectTo: 'inbounds',
+        pathMatch: 'full'
       },
       {
-        path: 'stats',
-        component: PerfomanceStatsComponent
+        path: 'landing',
+        loadChildren: () =>
+          import('./components/landing/landing.routes')
+            .then(m => m.LandingRoutes)
       },
       {
-        path: 'userManagment',
-        component: UserManagmentComponent
+        path: 'inbounds',
+        loadChildren: () =>
+          import('../app/components/inbounds/inbound.routes')
+            .then(m => m.InboundRoutes)
+      },
+      {
+        path: 'outbounds',
+        loadChildren: () =>
+          import('../app/components/outbounds/outbound.routes')
+            .then(m => m.InboundRoutes)
+      },
+      {
+        path: 'inventory',
+        loadChildren: () =>
+          import('../app/components/inventory/inventory.routes')
+            .then(m => m.InventoryRoutes)
       },
       {
         path: '**',
-        redirectTo: 'ticketManagment'
+        redirectTo: 'inbounds'
       }
     ]
   },
+
   {
-    path:'**',
+    path: '**',
     redirectTo: 'login'
   }
 ];

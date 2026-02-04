@@ -34,6 +34,7 @@ export class InventoryService {
       Authorization: `Bearer ${VMIToken}`
     });
 
+
     const Filter = {"$ifNull":["$PartNumber",{"ifNull":["$Equivalent",false]}]};
 
     return this.http.post<{message: string, status: number, data: GeneralInventory[]}>(`${this.apiUrl}/GetInventoryByWarehouseAndCustomer`,{Warehouse:'LC-AGS',Customer: {'$or':customerQuery}},{headers});

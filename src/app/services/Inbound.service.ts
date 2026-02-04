@@ -19,26 +19,28 @@ export class InboundService {
 
   getGeneralInbounds(customers: string[], VMIToken: string): Observable<any> {
 
-    let ajustCustomers = customers.filter(customer => customer !== "SENSATA");
+      let ajustCustomers = customers.filter(customer => customer !== "SENSATA");
 
-    if(customers.includes("VANTEC")){
-      ajustCustomers = this.allCustomers;
-    };
+      if(customers.includes("VANTEC")){
+        ajustCustomers = this.allCustomers;
+      };
 
-    const customerQuery = ajustCustomers.map(customer => ({
-      Customer: customer
-    }));
+      const customerQuery = ajustCustomers.map(customer => ({
+        Customer: customer
+      }));
 
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${VMIToken}`
-  });
+      const httpHeaders : HttpHeaders = new HttpHeaders({
+        Authorization:`Bearer ${VMIToken}`
+      });
 
-   return this.http.post<any>(`${this.apiUrl}/GetInboundsByWarehouseAndContainer`,{ Warehouse: 'LC-AGS', Customer: {'$or':customerQuery}}, { headers }
-    ).pipe(
-      catchError(() => of([]))
-    );
+      console.log(customerQuery, httpHeaders);
 
-};
+    return this.http.post<any>(`${this.apiUrl}/GetInboundsByWarehouseAndContainer`,{ Warehouse: 'LC-AGS', Customer: {'$or':customerQuery}},{ headers: httpHeaders })
+      .pipe(
+        catchError(() => of([]))
+      );
+
+  };
 
   getInboundDetails(InboundFolio: string, customer: string, VMIToken: string): Observable<{message: string, status: number, data: ListInbound[]}> {
 

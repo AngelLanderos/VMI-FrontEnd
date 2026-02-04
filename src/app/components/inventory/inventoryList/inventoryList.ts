@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { InventoryService } from '../../../services/Inventory.service';
 import { ActivatedRoute } from '@angular/router';
 import { DetailInventory, ListInventory } from '../../../interface/Interfaces';
 import { InventoryDetails } from "../inventoryDetails/inventoryDetails";
+import { UserStoreService } from '../../../services/user-store.service';
 
 @Component({
   selector: 'app-inventory-list',
@@ -11,11 +12,15 @@ import { InventoryDetails } from "../inventoryDetails/inventoryDetails";
 })
 export class InventoryList {
 
+  constructor(private route: ActivatedRoute){};
+
   private inventoryService = inject(InventoryService);
   private activatedRoute = inject(ActivatedRoute);
+  private userStore = inject(UserStoreService);
 
   inventoryList = signal<ListInventory[]>([]);
   inventoryDetails = signal<DetailInventory[]>([]);
+  VMIToken = computed(() => this.userStore.user()?.VMIToken! );
 
   inventory = signal<DetailInventory>({
     ItemCode: 0,
@@ -53,12 +58,15 @@ export class InventoryList {
 
    ngOnInit(){
 
-    const VMIToken = localStorage.getItem('VMIToken') ?? '';
+    let Customer : string | null = '';
+
+    this.route.queryParamMap.subscribe(params => {
+      Customer = params.get('customer');
+    });
 
     const PartNumber = this.activatedRoute.snapshot.paramMap.get('partNumber') ?? '';
-    const Customer = this.activatedRoute.snapshot.paramMap.get('customer') ?? '';
 
-    this.inventoryService.getInventoryDetails(PartNumber, Customer, VMIToken).subscribe({
+    this.inventoryService.getInventoryDetails(PartNumber, Customer, this.VMIToken()).subscribe({
       next: (res) => {
         this.inventoryList.set(res.data);
         this.inventoryDetails.set(res.data);

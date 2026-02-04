@@ -30,6 +30,9 @@
       <table class="table table-sm text-center">
         <thead>
           <tr>
+            @if (this.isVantecUser() || this.userCustomers().length > 0) {
+              <th>Customer</th>
+            }
             <th>Landing</th>
             <th>Part Number</th>
             <th>SNP</th>
@@ -42,6 +45,9 @@
 
         @for (partNumber of filteredPartNumber(); track $index) {
           <tr class="hover:bg-base-200">
+            @if (this.isVantecUser() || this.userCustomers().length > 0) {
+              <th>{{partNumber.customer}}</th>
+            }
             <td>{{partNumber.landingId}}</td>
             <td>{{partNumber.partNumber}}</td>
             <td>{{partNumber.SNP}}</td>

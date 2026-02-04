@@ -1,141 +1,77 @@
-<div class="bg-gray-100 flex justify-center items-center h-screen">
-  <!-- Left: Image -->
-  <div class="w-1/2 h-screen hidden lg:block">
-    <img src="./assets/Wallpapaer.jpg" alt="Placeholder Image" class="object-cover w-full h-full">
-  </div>
-
+<div class="bg-gray-100 flex justify-center items-center h-screen"> <!-- Left: Image -->
+  <div class="w-1/2 h-screen hidden lg:block"> <img src="assets/Wallpapaer.jpg" alt="Placeholder Image"
+      class="object-cover w-full h-full"> </div>
   <div class="lg:p-36 md:p-52 sm:20 p-8 w-full lg:w-1/2">
     <h1 class="text-2xl font-semibold mb-4">Login</h1>
-    <form action="#" method="POST" [formGroup]="loginForm">
-      <!-- Username Input -->
-      <div class="mb-4">
-        <label for="username" class="block text-gray-600">Número de nómina</label>
-        <input type="number" min="0" id="employeeId" name="employeeId"
+    <form action="#" method="POST" [formGroup]="loginForm"> <!-- Username Input -->
+      <div class="mb-4"> <label for="username" class="block text-gray-600">Email</label> <input type="text" id="email"
+          name="email"
           class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500"
-          autocomplete="off" formControlName="employeeId">
-        @if (this.notFoundUser()) {
-        <p class="text-red-500 mt-1 ml-2">Usuario no encontrado</p>
-        }
-      </div>
-      <!-- Password Input -->
-      <div class="mb-4">
-        <label for="password" class="block text-gray-600">Contraseña</label>
-        <input type="password" id="password" name="password"
+          autocomplete="off" formControlName="email"> @if (this.notFoundUser()) { <p class="text-red-500 mt-1 ml-2">User
+          not found</p> } </div> <!-- Password Input -->
+      <div class="mb-4"> <label for="password" class="block text-gray-600">Password</label> <input type="password"
+          id="password" name="password"
           class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500"
-          autocomplete="off" formControlName="password">
-        @if (this.isWrongPassword()) {
-        <p class="text-red-500 mt-1 ml-2">Contraseña incorrecta</p>
-        }
-      </div>
-      <!-- Remember Me Checkbox -->
-      <!-- <div class="mb-4 flex items-center">
-      <input type="checkbox" id="remember" name="remember" class="text-blue-500">
-      <label for="remember" class="text-gray-600 ml-2">Remember Me</label>
-    </div> -->
+          autocomplete="off" formControlName="password"> @if (this.isWrongPassword()) { <p
+          class="text-red-500 mt-1 ml-2">Wrong Password</p> } </div> <!-- Remember Me Checkbox -->
+      <!-- <div class="mb-4 flex items-center"> <input type="checkbox" id="remember" name="remember" class="text-blue-500"> <label for="remember" class="text-gray-600 ml-2">Remember Me</label> </div> -->
       <!-- Forgot Password Link -->
-
-      @if (this.isWrongPassword()) {
-      <div class="mb-6 text-red-400">
-        <a class="hover:underline hover:text-red-500" (click)="openChangePassword('Ingrese')">¿Olvido su
-          conteseña?</a>
-      </div>
-      }
-
-      <!-- Login Button -->
-      <button type="submit" class="bg-red-500 hover:bg-red-600 text-white font-semibold rounded-md py-2 px-4 w-full"
+      <!-- @if (this.isWrongPassword()) { <div class="mb-6 text-red-400"> <a class="hover:underline hover:text-red-500" (click)="openChangePassword('Ingrese')">¿Olvido su conteseña?</a> </div> } -->
+      <!-- Login Button --> <button type="submit"
+        class="bg-red-800 hover:bg-red-900 text-white font-semibold rounded-md py-2 px-4 w-full"
         (click)="login()">Login</button>
-    </form>
-    <!-- Sign up  Link -->
-    <div class="mt-6 text-red-400 hover:text-red-500 text-center">
-      <a href="#" class="hover:underline">¿Aun no esta registrado?</a>
-    </div>
+    </form> <!-- Sign up Link -->
+    <div class="mt-6 text-red-800 hover:text-red-500 text-center">
+      <!-- <a href="#" class="hover:underline">¿Aun no esta registrado?</a> --> </div>
   </div>
 </div>
 
-<!-- <div
-  class="toast toast-top toast-end transition-opacity duration-500 ease-in-out"
-  [class.opacity-0]="!visible"
-  [class.opacity-100]="visible"
->
-  <div class="alert alert-success shadow-lg">
-    <span>Iniciaste sesión como Angel Landeros</span>
-  </div>
-</div> -->
-
-<!-- Modal para cambiar contraseña -->
-<!-- Modal para cambiar contraseña -->
-<div *ngIf="showChangePasswordModal()" class="backdrop">
-  <input type="checkbox" id="modal_new_password" class="modal-toggle" checked />
+<!-- <div class="toast toast-top toast-end transition-opacity duration-500 ease-in-out" [class.opacity-0]="!visible" [class.opacity-100]="visible" > <div class="alert alert-success shadow-lg"> <span>Iniciaste sesión como Angel Landeros</span> </div> </div> -->
+<!-- Modal para cambiar contraseña --> <!-- Modal para cambiar contraseña -->
+<div *ngIf="showChangePasswordModal()" class="backdrop"> <input type="checkbox" id="modal_new_password"
+    class="modal-toggle" checked />
   <div class="modal" role="dialog">
     <div class="modal-box">
-      <h3 class="font-bold text-lg">Establecer nueva contraseña</h3>
+      <h3 class="font-bold text-lg">Set new password</h3>
       <p class="py-2">{{this.forgetPasswordModalMessage()}}</p>
-
       <form [formGroup]="newPasswordForm">
-        <div class="mb-4">
-          <label for="newPassword" class="block text-gray-600">Nueva contraseña</label>
-          <input type="password" id="newPassword" formControlName="newPassword"
+        <div class="mb-4"> <label for="newPassword" class="block text-gray-600">New password</label> <input
+            type="password" id="newPassword" formControlName="newPassword"
             class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500">
-          <legend class="font-thin text-xs mt-1 text-red-500">Minimo 8 caracteres</legend>
+          <legend class="font-thin text-xs mt-1 text-red-500">Min 8 characters</legend>
         </div>
-
-        <div class="mb-4">
-          <label for="confirmPassword" class="block text-gray-600">Confirmar contraseña</label>
-          <input type="password" id="confirmPassword" formControlName="confirmPassword"
-            class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500">
-        </div>
-
-        <div class="modal-action">
-          <button class="btn btn-active btn-wide bg-[#ef4444]" (click)="saveNewPassword()"
-            [disabled]="newPasswordForm.invalid">Guardar</button>
-          <button class="btn" (click)="showChangePasswordModal.set(false)">Cancelar</button>
-        </div>
+        <div class="mb-4"> <label for="confirmPassword" class="block text-gray-600">Confirm password</label> <input
+            type="password" id="confirmPassword" formControlName="confirmPassword"
+            class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500"> </div>
+        <div class="modal-action"> <button class="btn btn-active btn-wide bg-[#ef4444]" (click)="saveNewPassword()"
+            [disabled]="newPasswordForm.invalid">Save</button> <button class="btn"
+            (click)="showChangePasswordModal.set(false)">Cancel</button> </div>
       </form>
     </div>
   </div>
 </div>
-
-<div *ngIf="showForgetPasswordModal()" class="backdrop">
-  <input type="checkbox" id="modal_new_password" class="modal-toggle" checked />
+<div *ngIf="showForgetPasswordModal()" class="backdrop"> <input type="checkbox" id="modal_new_password"
+    class="modal-toggle" checked />
   <div class="modal" role="dialog">
     <div class="modal-box" [formGroup]="recoveryPasswordForm">
-      <h3 class="font-bold text-lg mb-3 justify-self-center">Recuperación de contraseña</h3>
-
-      <div class="mb-4">
-        <label for="confirmPassword" class="block text-gray-600">Correo de recuperación</label>
-        <p class="py-2">Ingrese su correo:</p>
-        <input type="text" id="confirmPassword" formControlName="recoveryEmail"
-          class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500 mt-1">
-        @if (this.notUserAssosiatedToEmail()) {
-        <p class="text-red-500 mt-1 ml-2">Este email no esta asociado a ningún usuario</p>
-        }
-      </div>
-
-      @if (isValidEmail()) {
-      <div class="mb-4">
-        <label for="confirmPassword" class="block text-green-600">Contraseña de recuperación</label>
-        <p class="py-2">Se le ha enviado una contraseña de recuperación a su correo, ingresela en el siguiente campo:
-        </p>
-        <input type="text" id="confirmPassword"
+      <h3 class="font-bold text-lg mb-3 justify-self-center">Password recovery</h3>
+      <div class="mb-4"> <label for="confirmPassword" class="block text-gray-600">Recovery email</label>
+        <p class="py-2">Ingrese su correo:</p> <input type="text" id="confirmPassword" formControlName="recoveryEmail"
+          class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500 mt-1"> @if
+        (this.notUserAssosiatedToEmail()) { <p class="text-red-500 mt-1 ml-2">This email is not associated with any user
+        </p> }
+      </div> @if (isValidEmail()) { <div class="mb-4"> <label for="confirmPassword"
+          class="block text-green-600">Recovery password</label>
+        <p class="py-2">A recovery password has been sent to your email address, please enter it in the following field:
+        </p> <input type="text" id="confirmPassword"
           class="w-full border border-gray-300 rounded-md py-2 px-3 focus:outline-none focus:border-blue-500 mt-1"
-          formControlName="recoveryPassword">
-        @if (this.notUserAssosiatedToEmail()) {
-        <p class="text-red-500 mt-1 ml-2">Las contaseñas no coinciden</p>
-        }
-      </div>
-      }
-
-      <div class="modal-action">
-        @if (isValidEmail()) {
-        <button class="btn btn-active btn-wide bg-[#ef4444]" (click)="validateRecoveryPassword()">Confirmar
-          contraseña</button>
-        } @else {
-        <button class="btn btn-active btn-wide bg-[#ef4444]" (click)="recoverPassword()"
-          [disabled]="recoveryPasswordForm.invalid">Validar email</button>
-        }
-        <button class="btn" (click)="closeForgetPasswordModal()">Cancelar</button>
-      </div>
-
+          formControlName="recoveryPassword"> @if (this.notUserAssosiatedToEmail()) { <p class="text-red-500 mt-1 ml-2">
+          Password doesnt match</p> }
+      </div> } <div class="modal-action"> @if (isValidEmail()) { <button class="btn btn-active btn-wide bg-[#ef4444]"
+          (click)="validateRecoveryPassword()">Confirm password</button> } @else { <button
+          class="btn btn-active btn-wide bg-[#ef4444]" (click)="recoverPassword()"
+          [disabled]="recoveryPasswordForm.invalid">Validate email</button> } <button class="btn"
+          (click)="closeForgetPasswordModal()">Cancel</button> </div>
     </div>
   </div>
 </div>

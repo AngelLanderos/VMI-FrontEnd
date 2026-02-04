@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, Observable, of } from 'rxjs';
+import { catchError, filter, Observable, of } from 'rxjs';
 import { DetailOutbound, GeneralInbound, GeneralOutbound, ListOutbound, OutboundsByCustomerAndOtherData } from '../interface/Interfaces';
 
 @Injectable({
@@ -41,7 +41,7 @@ export class OutboundService {
 
     const Filter = {Warehouse:"LC-AGS", Customer:customer, OutboundFolio};
 
-      return this.http.post<{message: string, status: number, data: ListOutbound[]}>(`${this.apiUrl}/GetOutboundsDetails`,{Filter},{headers});
+    return this.http.post<{message: string, status: number, data: ListOutbound[]}>(`${this.apiUrl}/GetOutboundsDetails`,{Filter},{headers});
   };
 
    getOutboundsWithDetail(customers: string[], VMIToken: string, isPartNumber: boolean): Observable<any> {
@@ -79,9 +79,9 @@ export class OutboundService {
       Customer: customer
     }));
 
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${VMIToken}`
-  });
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${VMIToken}`
+    });
 
    return this.http.post<any>(`${this.apiUrl}/GetOutboundsByCustomerAndPartNumber`,{ Warehouse: 'LC-AGS', Customer: {'$or':customerQuery}}, { headers }
     ).pipe(

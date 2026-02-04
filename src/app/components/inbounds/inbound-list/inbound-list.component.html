@@ -1,8 +1,27 @@
 <div class="gap-3 p-2 h-[calc(100vh-5rem)]">
-<div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
-  <table class="table table-sm">
-    <!-- head -->
-   <thead>
+
+  <!-- PAGINATION CONTROLS -->
+  <div class="flex justify-center items-center gap-4 mt-4 mb-6">
+    <button class="btn btn-sm"
+            [disabled]="currentPage() === 1"
+            (click)="prevPage()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="#3b82f6" stroke-width="2" d="M17 2L7 12l10 10"/></svg>
+    </button>
+
+    <span class="text-lg font-semibold">
+      Page {{ currentPage() }} of {{ totalPages() }}
+    </span>
+
+    <button class="btn btn-sm"
+            [disabled]="currentPage() === totalPages()"
+            (click)="nextPage()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path fill="#3b82f6" d="M7 1L5.6 2.5L13 10l-7.4 7.5L7 19l9-9z"/></svg>
+    </button>
+  </div>
+
+  <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+    <table class="table table-sm">
+      <thead>
         <tr class="text-center">
           <th>InboundDate</th>
           <th>Container</th>
@@ -17,29 +36,39 @@
           <th>Details</th>
         </tr>
       </thead>
-    <tbody>
-      <!-- row 1 -->
-      @for (inbound of inboundList(); track $index) {
 
+      <tbody>
+        @for (inbound of paginatedInbounds(); track inbound.InboundFolio) {
           <tr class="hover:bg-base-200">
-            <td class="text-center">{{inbound.InboundDate | date: 'YYYY/MM/dd' :'UTC'}}</td>
-            <td class="text-center">{{inbound.Container}}</td>
-            <td class="text-center">{{inbound.SKU}}</td>
-            <td class="text-center">{{inbound.EAN}}</td>
-            <td class="text-center">{{inbound.PartNumber}}</td>
-            <td class="text-center">{{inbound.Invoice}}</td>
-            <td class="text-center">{{inbound.PackingList}}</td>
-            <td class="text-center">{{inbound.SerialNumber}}</td>
-            <td class="text-center">{{inbound.Origin}}</td>
-            <td class="text-center">{{inbound.Destination}}</td>
-            <td class="text-center" onclick="my_modal_4.showModal()" (click)=" setInbound(inbound.InboundFolio)"><svg class="hover:bg-neutral-300 rounded" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 20 20"><g fill="#3b82f6" stroke-width="0.5" stroke="#3b82f6"><g opacity="0.2"><path d="M7.5 7.25a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0"/><path fill-rule="evenodd" d="M8.5 7.25a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1m0 4a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1m0 4a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1" clip-rule="evenodd"/></g><path d="M6.5 6a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0"/><path fill-rule="evenodd" d="M7.5 6.5A.5.5 0 0 1 8 6h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5m0 4A.5.5 0 0 1 8 10h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5m0 4A.5.5 0 0 1 8 14h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5" clip-rule="evenodd"/></g></svg></td>
+            <td class="text-center">{{ inbound.InboundDate | date }}</td>
+            <td class="text-center">{{ inbound.Container }}</td>
+            <td class="text-center">{{ inbound.SKU }}</td>
+            <td class="text-center">{{ inbound.EAN }}</td>
+            <td class="text-center">{{ inbound.PartNumber }}</td>
+            <td class="text-center">{{ inbound.Invoice }}</td>
+            <td class="text-center">{{ inbound.PackingList }}</td>
+            <td class="text-center">{{ inbound.SerialNumber }}</td>
+            <td class="text-center">{{ inbound.Origin }}</td>
+            <td class="text-center">{{ inbound.Destination }}</td>
+            <td class="text-center cursor-pointer"
+                onclick="my_modal_4.showModal()"
+                (click)="setInbound(inbound.InboundFolio)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="hover:bg-blue-200 rounded" width="24" height="24" viewBox="0 0 24 24"><path fill="#3b82f6" d="M7 9V7h14v2zm0 4v-2h14v2zm0 4v-2h14v2zM4 9q-.425 0-.712-.288T3 8t.288-.712T4 7t.713.288T5 8t-.288.713T4 9m0 4q-.425 0-.712-.288T3 12t.288-.712T4 11t.713.288T5 12t-.288.713T4 13m0 4q-.425 0-.712-.288T3 16t.288-.712T4 15t.713.288T5 16t-.288.713T4 17"/></svg>
+            </td>
           </tr>
+        }
 
-      }
+        @if (paginatedInbounds().length === 0) {
+          <tr>
+            <td colspan="11" class="text-center py-6 text-gray-500">
+              No inbounds to show
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
-    </tbody>
-  </table>
-</div>
 </div>
 
 <inbound-details [currentInbound]="inbound()"></inbound-details>
