@@ -3,9 +3,15 @@
     <h3 class="text-2xl font-bold justify-self-center mb-2">Create new Landing</h3>
     <p class="py-4 text-xl">Registered for: <span class="font-bold text-[#a42a2a]">{{currentUser()}}</span></p>
 
-    <p class="py-2 text-lg">At: <span class="font-bold text-blue-500">01/12/2025</span></p>
-
     <form [formGroup]="landingForm">
+        <fieldset class="fieldset mb-3">
+        <legend class="fieldset-legend">Select landing date</legend>
+        <input type="date" class="input w-full" formControlName="landingDate" />
+        @if (f.landingDate.touched && f.landingDate.invalid) {
+        <p class="text-red-600 mt-1">Date is required</p>
+        }
+      </fieldset>
+
 
       <fieldset class="fieldset mb-3">
         <legend class="fieldset-legend">Identificator (Purchase Order, Invoice)</legend>

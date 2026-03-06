@@ -19,17 +19,15 @@ export class AppComponent {
   isSessionReady : boolean = false;
 
   ngOnInit() {
-  this.authService.initSession().subscribe({
-    next: user => {
-      console.log(user);
-      this.userStore.setUser(user);
-      this.isSessionReady = true;
-    },
-    error: () => {
-      this.isSessionReady = true;
-    }
-  });
-}
+    this.authService.initSession().subscribe({
+      next: () => {
+        this.isSessionReady = true;
+      },
+      error: () => {
+        this.isSessionReady = true;
+      }
+    });
+  }
 
 
 }

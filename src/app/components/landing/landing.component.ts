@@ -5,16 +5,30 @@ import { LandingService } from '../../services/Landing.service';
 import { DatePipe, NgClass } from '@angular/common';
 import { PartNumberList } from './partNumberList/partNumberList';
 import { CustomerService } from '../../services/Customer.service';
-import { CustomerResponse, LandingInterface, LandingStage } from '../../interface/Interfaces';
+import {
+  CustomerResponse,
+  LandingInterface,
+  LandingStage,
+} from '../../interface/Interfaces';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
-import { RouterLink } from "@angular/router";
+import { RouterLink } from '@angular/router';
 import { UserStoreService } from '../../services/user-store.service';
+import { ShowFileComponent } from './show-file/show-file.component';
+import { loginResponse } from '../../interface/TicketInterfaces';
 
 @Component({
   selector: 'landing',
   standalone: true,
-  imports: [UpdateLanding, CreateLanding, DatePipe, NgClass, PartNumberList, RouterLink],
+  imports: [
+    UpdateLanding,
+    CreateLanding,
+    DatePipe,
+    NgClass,
+    PartNumberList,
+    RouterLink,
+    ShowFileComponent,
+  ],
   templateUrl: './landing.component.html',
 })
 export class Landing {
@@ -29,6 +43,8 @@ export class Landing {
   selectedStageIndex = signal<number | null>(null);
   currentLanding = signal<LandingInterface | null>(null);
   userCustomers = signal<string[]>([]);
+  currentStageId = signal<string>('');
+  currentLandingId = signal<string>('');
   allCustomers = signal<CustomerResponse[]>([]);
   filterText = signal<string>('');
   selectedCustomer = signal<string | null>(null);
@@ -44,10 +60,15 @@ export class Landing {
     'On VLM warehouse',
     'On reception proccess',
   ];
+
   storedCustomer = computed(() => this.userStore.user()?.customer!);
 
   isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
-  allLandingsPartNumbers = computed(() => this.landings().map(landing => landing.partNumbers).flat());
+  allLandingsPartNumbers = computed(() =>
+    this.landings()
+      .map((landing) => landing.partNumbers)
+      .flat(),
+  );
   // isVantecUser = signal<boolean>(false);
 
   filteredLandings = computed(() => {
@@ -74,30 +95,28 @@ export class Landing {
   ngOnInit() {
     this.userCustomers.set(this.storedCustomer() ?? []);
 
+    console.log(this.userCustomers());
     this.isLoading.set(true);
 
     this.landingService.getLandings(this.userCustomers()).subscribe({
       next: (res: any) => {
         this.isLoading.set(false);
 
-        this.landings.set(res)
-
-      } ,
+        this.landings.set(res);
+      },
       error: (err) => {
         this.isLoading.set(false);
 
-        console.error(err)
+        console.error(err);
       },
     });
 
     if (this.isVantecUser()) {
       this.customerService.getCustomers().subscribe({
         next: (res) => {
-
           this.allCustomers.set(
-            res.filter((customer) => customer.customerName !== 'VANTEC')
+            res.filter((customer) => customer.customerName !== 'VANTEC'),
           );
-
         },
         error: (error) => {
           console.log(error);
@@ -107,16 +126,25 @@ export class Landing {
   }
 
   openUpdateStageModal(landing: any, stageIndex: number) {
-    if (!this.isVantecUser()) return;
-
     const stages = landing.stages;
     const stage = stages[stageIndex];
 
     if (!stage) return;
 
+    if (stage.confirmationDate) {
+      this.currentStageId.set(stage._id);
+      this.currentLandingId.set(landing.ID);
+
+      (document.getElementById('my_modal_7') as HTMLDialogElement)?.showModal();
+
+      return;
+    }
+
+    if (!this.isVantecUser()) return;
+
     const nextAllowedIndex = this.getNextStageIndex(stages);
 
-    if (stage.confirmationDate || stageIndex !== nextAllowedIndex) {
+    if (stageIndex !== nextAllowedIndex) {
       return;
     }
 
@@ -136,7 +164,6 @@ export class Landing {
   }
 
   openPartNumberDetailModal(landing: LandingInterface) {
-
     this.currentLanding.set(landing);
 
     (document.getElementById('my_modal_5') as HTMLDialogElement)?.showModal();
@@ -180,7 +207,6 @@ export class Landing {
       confirmButtonText: 'Confirm',
     }).then((res) => {
       if (res.isConfirmed) {
-
         const result = landings.flatMap((landing) => {
           if (!landing.partNumbers?.length) return [];
 
@@ -212,9 +238,9 @@ export class Landing {
 
         XLSX.writeFile(
           workbook,
-          `Landings_${new Date().toISOString().slice(0, 10)}.xlsx`
+          `Landings_${new Date().toISOString().slice(0, 10)}.xlsx`,
         );
       }
     });
   }
-};
+}

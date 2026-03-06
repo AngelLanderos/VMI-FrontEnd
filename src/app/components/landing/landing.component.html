@@ -37,11 +37,11 @@
     </button>
 
     @if (isVantecUser()) {
-    <button
-      class="btn w-full h-10 bg-blue-500 border-blue-500 hover:bg-blue-600 hover:border-blue-600 text-white flex-1"
-      onclick="my_modal_2.showModal()">
-      Start new Transaction
-    </button>
+      <button
+        class="btn w-full h-10 bg-blue-500 border-blue-500 hover:bg-blue-600 hover:border-blue-600 text-white flex-1"
+        onclick="my_modal_2.showModal()">
+        Start new Transaction
+      </button>
     }
 
     <button
@@ -147,3 +147,5 @@
 <create-landing></create-landing>
 
 <part-number-list [currentLanding]="currentLanding()"></part-number-list>
+
+<show-file [currentStageId]="this.currentStageId()" [currentLandingId]="this.currentLandingId()"></show-file>

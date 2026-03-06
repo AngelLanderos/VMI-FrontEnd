@@ -1,42 +1,46 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { CreateJourney, LandingInterface, LandingPartNumberResponse } from '../interface/Interfaces';
+import {
+  CreateJourney,
+  LandingInterface,
+  LandingPartNumberResponse,
+} from '../interface/Interfaces';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LandingService {
-
-  constructor() { }
+  constructor() {}
 
   private http = inject(HttpClient);
-  private apiUrl = `https://wmsvantec.com.mx:3006/landing`;
-  // private apiUrl = 'http://localhost:3000/landing';
+  // private apiUrl = `https://wmsvantec.com.mx:3006/landing`;
+  private apiUrl = 'http://localhost:3000/landing';
 
-  createNewLanding(journeyData: CreateJourney){
-      return this.http.post(`${this.apiUrl}/createLanding`,{journeyData});
-  };
+  createNewLanding(formData: FormData) {
+    return this.http.post(`${this.apiUrl}/createLanding`, formData);
+  }
 
-  getLandings(customers: string[]) : Observable<LandingInterface[]>{
+  getLandings(customers: string[]): Observable<LandingInterface[]> {
+    console.log(customers);
+    return this.http.get<LandingInterface[]>(`${this.apiUrl}/getLandings`, {
+      params: { customers },
+    });
+  }
 
-    return this.http.get<LandingInterface[]>(`${this.apiUrl}/getLandings`, {params:{customers}});
-  };
-
-   updateLanding(
-    landingId: string,
-    stageIndex: number,
-    formData: FormData
-  ) {
-
+  updateLanding(landingId: string, stageIndex: number, formData: FormData) {
     return this.http.post(
-      `${this.apiUrl}/${landingId}/stage/${stageIndex}/confirm`,
-      formData
+      `${this.apiUrl}/${encodeURIComponent(landingId)}/stage/${stageIndex}/confirm`,
+      formData,
     );
-  };
+  }
 
-  getLandingPartNumberInformation(landingID: string): Observable<LandingPartNumberResponse[]>{
-    return this.http.get<LandingPartNumberResponse[]>(`${this.apiUrl}/getLandingPartNumbers`,{params: {landingID}});
-  };
-
-};
+  getLandingPartNumberInformation(
+    landingID: string,
+  ): Observable<LandingPartNumberResponse[]> {
+    return this.http.get<LandingPartNumberResponse[]>(
+      `${this.apiUrl}/getLandingPartNumbers`,
+      { params: { landingID } },
+    );
+  }
+}

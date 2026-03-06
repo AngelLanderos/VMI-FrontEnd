@@ -2,15 +2,13 @@ import { Injectable, signal } from '@angular/core';
 import { CurrentUser } from '../interface/Interfaces';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class UserStoreService {
+  constructor() {}
 
-  constructor() { }
+  private _user = signal<CurrentUser | null>(null);
 
-   private _user = signal<CurrentUser | null>(null);
-
-  // Exponemos el signal (solo lectura)
   user = this._user.asReadonly();
 
   setUser(user: CurrentUser) {
@@ -28,5 +26,4 @@ export class UserStoreService {
   hasRole(role: string): boolean {
     return this._user()?.role === role;
   }
-
 }

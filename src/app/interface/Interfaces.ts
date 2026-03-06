@@ -256,6 +256,7 @@ export interface CreateJourney {
   customer: string;
   landingType: string;
   order: string;
+  landingDate: Date;
   createdBy: string;
   partNumbers: SelectedPartNumber[];
 };
@@ -406,4 +407,14 @@ export interface CurrentUser {
   area: string;
   customer: any;
   VMIToken: string;
+}
+
+export interface FileInterface {
+  _id: string;
+  originalName: string;
+  fileName: string;
+  path: string;
+  mimeType: string;
+  size: number;
+  uploadedAt: Date;
 }

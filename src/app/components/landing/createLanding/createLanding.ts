@@ -7,7 +7,13 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import { FileInputControlComponent } from '../../../shared/file-input-control/file-input-control.component'; // ajusta la ruta
-import { CatalogItems, CreateJourney, CustomerResponse, PartNumberInfo, SelectedPartNumber } from '../../../interface/Interfaces';
+import {
+  CatalogItems,
+  CreateJourney,
+  CustomerResponse,
+  PartNumberInfo,
+  SelectedPartNumber,
+} from '../../../interface/Interfaces';
 import { LandingService } from '../../../services/Landing.service';
 import Swal from 'sweetalert2';
 import { AlertHelper } from '../../../helpers/alert.helper';
@@ -25,7 +31,7 @@ import { CurrencyPipe } from '@angular/common';
 export class CreateLanding {
   private fb = inject(FormBuilder);
   private journeyService = inject(LandingService);
-  private userStore = inject(UserStoreService)
+  private userStore = inject(UserStoreService);
   private customerService = inject(CustomerService);
   private catalogService = inject(CatalogService);
 
@@ -37,8 +43,7 @@ export class CreateLanding {
   customerCatalog = signal<CatalogItems[]>([]);
   selectedPartNumber = signal<CatalogItems | null>(null);
   currentUser = computed(() => this.userStore.user()?.username);
-  VMIToken = computed(() => this.userStore.user()?.VMIToken! );
-
+  VMIToken = computed(() => this.userStore.user()?.VMIToken!);
 
   landingForm = this.fb.group({
     landingType: ['', Validators.required],
@@ -46,8 +51,9 @@ export class CreateLanding {
     // startDocument ahora usa Validators.required si quieres obligarlo:
     startDocument: [null, [this.fileTypeValidator.bind(this)]],
     partNumber: [0],
+    landingDate: [],
     totalQuantity: [0],
-    unitPrice: [0,],
+    unitPrice: [0],
     customer: ['', Validators.required],
   });
 
@@ -83,11 +89,10 @@ export class CreateLanding {
   }
 
   ngOnInit() {
-
     this.customerService.getCustomers().subscribe({
       next: (res) => {
         this.allCustomers.set(
-          res.filter((customer) => customer.customerName !== 'VANTEC')
+          res.filter((customer) => customer.customerName !== 'VANTEC'),
         );
       },
       error: (error) => {
@@ -104,7 +109,6 @@ export class CreateLanding {
       this.selectedCustomer.set(customer);
       this.getCustomerCatalog();
     });
-
   }
 
   buildFormData(value: any) {
@@ -116,7 +120,7 @@ export class CreateLanding {
       formData.append(
         'startDocument',
         value.startDocument,
-        value.startDocument.name
+        value.startDocument.name,
       );
     }
     return formData;
@@ -128,18 +132,24 @@ export class CreateLanding {
       return;
     }
 
-    const fb = this.buildFormData(this.landingForm.value);
-
-    // TODO: enviar fd a backend por HttpClient (reportProgress si deseas)
-
-
     const journeyArgs: CreateJourney = {
       customer: this.landingForm.controls['customer'].value!,
       landingType: this.landingForm.controls['landingType'].value!,
       order: this.landingForm.controls['order'].value!,
+      landingDate: this.landingForm.controls['landingDate'].value!,
       createdBy: this.currentUser()!,
       partNumbers: this.partNumberList(),
     };
+
+    const formData = new FormData();
+
+    formData.append('journeyData', JSON.stringify(journeyArgs));
+
+    const file = this.landingForm.controls['startDocument'].value;
+
+    if (file) {
+      formData.append('startDocument', file);
+    }
 
     Swal.fire({
       title: 'Confirmation',
@@ -152,125 +162,119 @@ export class CreateLanding {
       confirmButtonText: 'Confirm',
       target: document.getElementById('my_modal_2'),
     }).then((res) => {
-      if (res.isConfirmed) {
-        this.journeyService.createNewLanding(journeyArgs).subscribe({
-          next: (res) => {
-            Swal.fire({
-              icon: 'success',
-              title: 'Landing Created',
-              text: 'New landing created',
-              timer: 1500,
-              showConfirmButton: false,
-              target: document.getElementById('my_modal_2'),
-            }).then(() => {
-              const fileInput = document.querySelector<HTMLInputElement>(
-                'file-input-control input[type="file"]'
-              );
-              if (fileInput) fileInput.value = '';
+      if (!res.isConfirmed) return;
 
-              this.landingForm.reset();
-              window.location.reload();
-            });
-          },
-          error: (error) => {
-            console.log(error);
-          },
-        });
-      }
+      this.journeyService.createNewLanding(formData).subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Landing Created',
+            text: 'New landing created',
+            timer: 1500,
+            showConfirmButton: false,
+            target: document.getElementById('my_modal_2'),
+          });
+
+          this.landingForm.reset();
+          this.partNumberList.set([]);
+        },
+        error: (error) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error creating landing',
+            timer: 1500,
+            showConfirmButton: false,
+            target: document.getElementById('my_modal_2'),
+          });
+          console.log(error);
+        },
+      });
     });
-
-    // si quieres, mostrar notificación de éxito
   }
 
   addPartNumber(totalQuantity: number, unitPrice: number) {
+    const selected = this.selectedPartNumber();
 
-  const selected = this.selectedPartNumber();
+    if (!selected) return;
+    if (totalQuantity <= 0 || unitPrice <= 0) return;
 
-  if (!selected) return;
-  if (totalQuantity <= 0 || unitPrice <= 0) return;
+    this.partNumberList.update((list) => {
+      const index = list.findIndex(
+        (item) => item.PartNumber === selected.PartNumber,
+      );
 
-  this.partNumberList.update(list => {
+      // 🔁 Ya existe → sumar cantidad (manteniendo precio)
+      if (index !== -1) {
+        const updated = [...list];
 
-    const index = list.findIndex(
-      item => item.PartNumber === selected.PartNumber
-    );
+        updated[index] = {
+          ...updated[index],
+          TotalQuantity: updated[index].TotalQuantity + totalQuantity,
+          UnitPrice: unitPrice, // 👈 puedes decidir si sobrescribes o no
+        };
 
-    // 🔁 Ya existe → sumar cantidad (manteniendo precio)
-    if (index !== -1) {
-      const updated = [...list];
-
-      updated[index] = {
-        ...updated[index],
-        TotalQuantity: updated[index].TotalQuantity + totalQuantity,
-        UnitPrice: unitPrice // 👈 puedes decidir si sobrescribes o no
-      };
-
-      return updated;
-    }
-
-    // ➕ Nuevo
-    return [
-      ...list,
-      {
-        ...selected,
-        TotalQuantity: totalQuantity,
-        UnitPrice: unitPrice
+        return updated;
       }
-    ];
-  });
 
-  // Limpieza UX
-  this.landingForm.controls['partNumber'].reset();
-  this.landingForm.controls['totalQuantity'].reset();
-  this.landingForm.controls['unitPrice'].reset();
-  this.selectedPartNumber.set(null);
-}
+      // ➕ Nuevo
+      return [
+        ...list,
+        {
+          ...selected,
+          TotalQuantity: totalQuantity,
+          UnitPrice: unitPrice,
+        },
+      ];
+    });
 
-
-
-  onPartNumberChange(event: Event) {
-  const value = (event.target as HTMLSelectElement).value;
-
-  if (!value) {
+    // Limpieza UX
+    this.landingForm.controls['partNumber'].reset();
+    this.landingForm.controls['totalQuantity'].reset();
+    this.landingForm.controls['unitPrice'].reset();
     this.selectedPartNumber.set(null);
-    return;
   }
 
-  const part = this.customerCatalog().find(
-    item => item.PartNumber === value
-  );
+  onPartNumberChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
 
-  this.selectedPartNumber.set(part ?? null);
-}
+    if (!value) {
+      this.selectedPartNumber.set(null);
+      return;
+    }
 
+    const part = this.customerCatalog().find(
+      (item) => item.PartNumber === value,
+    );
+
+    this.selectedPartNumber.set(part ?? null);
+  }
 
   deletePartNumber(partNumber: string) {
     this.partNumberList.update((partList) =>
       partList.filter(
-        (partNumberList) => partNumberList.PartNumber !== partNumber
-      )
+        (partNumberList) => partNumberList.PartNumber !== partNumber,
+      ),
     );
   }
 
   getCustomerCatalog() {
+    const customer = this.selectedCustomer();
 
-  const customer = this.selectedCustomer();
+    if (!customer) {
+      this.customerCatalog.set([]);
+      return;
+    }
 
-  if (!customer) {
-    this.customerCatalog.set([]);
-    return;
+    this.catalogService
+      .GetSimplifiedCustomerCatalog(customer, this.VMIToken())
+      .subscribe({
+        next: (res) => {
+          this.customerCatalog.set(res?.data ?? []);
+        },
+        error: (error) => {
+          console.log(error);
+          this.customerCatalog.set([]);
+        },
+      });
   }
-
-  this.catalogService.GetSimplifiedCustomerCatalog(customer, this.VMIToken())
-    .subscribe({
-      next: (res) => {
-        this.customerCatalog.set(res?.data ?? []);
-      },
-      error: (error) => {
-        console.log(error);
-        this.customerCatalog.set([]);
-      }
-    });
-}
-
 }
