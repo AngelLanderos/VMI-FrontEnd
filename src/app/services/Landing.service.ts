@@ -4,7 +4,7 @@ import {
   CreateJourney,
   LandingInterface,
   LandingPartNumberResponse,
-} from '../interface/Interfaces';
+} from '../interface/landing.interface';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -14,15 +14,14 @@ export class LandingService {
   constructor() {}
 
   private http = inject(HttpClient);
-  // private apiUrl = `https://wmsvantec.com.mx:3006/landing`;
-  private apiUrl = 'http://localhost:3000/landing';
+  private apiUrl = `https://wmsvantec.com.mx:3006/landing`;
+  // private apiUrl = 'http://localhost:3000/landing';
 
   createNewLanding(formData: FormData) {
     return this.http.post(`${this.apiUrl}/createLanding`, formData);
   }
 
   getLandings(customers: string[]): Observable<LandingInterface[]> {
-    console.log(customers);
     return this.http.get<LandingInterface[]>(`${this.apiUrl}/getLandings`, {
       params: { customers },
     });

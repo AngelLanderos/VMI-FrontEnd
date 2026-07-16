@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, Observable, of, switchMap, tap, throwError } from 'rxjs';
-import { CurrentUser, loginResponse, User } from '../interface/Interfaces';
+import { CurrentUser, loginResponse, User } from '../interface/user.interface';
 import { UserStoreService } from './user-store.service';
 
 @Injectable({ providedIn: 'root' })
@@ -9,6 +9,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private userStore = inject(UserStoreService);
 
+  // private apiUrl = 'http://localhost:3000/auth';
   private apiUrl = 'https://wmsvantec.com.mx:3006/auth';
 
   private accessToken: string | null = null;
@@ -29,6 +30,7 @@ export class AuthService {
   clearSession() {
     this.accessToken = null;
     localStorage.removeItem('access_token');
+    localStorage.removeItem('customer');
     this.userStore.clearUser();
   }
 
@@ -77,7 +79,6 @@ export class AuthService {
   initSession(): Observable<CurrentUser | null> {
     const token = this.getAccessToken();
 
-    console.log(token);
     if (token) {
       return this.me().pipe(
         tap((user) => this.userStore.setUser(user)),

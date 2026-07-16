@@ -4,17 +4,19 @@ import { DatePipe } from '@angular/common';
 
 import { InboundService } from '../../../services/Inbound.service';
 import { UserStoreService } from '../../../services/user-store.service';
-import { DetailInbound, ListInbound } from '../../../interface/Interfaces';
+import {
+  DetailInbound,
+  ListInbound,
+} from '../../../interface/inbounds.interface';
 import { InboundDetails } from '../inboundDetails/inboundDetails';
 
 @Component({
   selector: 'app-inbound-list',
   standalone: true,
   imports: [InboundDetails, DatePipe],
-  templateUrl: './inbound-list.component.html'
+  templateUrl: './inbound-list.component.html',
 })
 export class InboundList {
-
   /* -------------------- DEPENDENCIES -------------------- */
   private inboundService = inject(InboundService);
   private route = inject(ActivatedRoute);
@@ -66,18 +68,18 @@ export class InboundList {
     RegistrationDateAndTime: new Date(),
     IMMEX: false,
     JOB: '',
-    CDN: ''
+    CDN: '',
   });
 
   /* -------------------- TOKEN -------------------- */
-  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
+  VMIToken = signal<string>('');
 
   /* -------------------- PAGINATION -------------------- */
   pageSize = signal(15);
   currentPage = signal(1);
 
   totalPages = computed(() =>
-    Math.ceil(this.inboundList().length / this.pageSize())
+    Math.ceil(this.inboundList().length / this.pageSize()),
   );
 
   paginatedInbounds = computed(() => {
@@ -91,42 +93,52 @@ export class InboundList {
     let customer: string | null = '';
     let isPartNumber = false;
 
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.subscribe((params) => {
       customer = params.get('customer');
       isPartNumber = params.get('isPartNumber') === 'true';
     });
 
     const id = this.route.snapshot.paramMap.get('id') ?? '';
 
+    let tokenVMI = localStorage.getItem('tokenVMI') ?? '';
+    this.VMIToken.set(JSON.parse(tokenVMI));
+
     const request$ = isPartNumber
-      ? this.inboundService.getInboundPartNumberDetails(id, customer, this.VMIToken())
+      ? this.inboundService.getInboundPartNumberDetails(
+          id,
+          customer,
+          this.VMIToken(),
+        )
       : this.inboundService.getInboundDetails(id, customer, this.VMIToken());
 
     request$.subscribe({
-      next: res => {
+      next: (res) => {
         this.inboundList.set(res.data ?? []);
         this.inboundDetails.set(res.data ?? []);
         this.currentPage.set(1); // reset al cargar
       },
-      error: err => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
   /* -------------------- ACTIONS -------------------- */
-  setInbound(inboundFolio: string) {
-    const found = this.inboundDetails().find(i => i.InboundFolio === inboundFolio);
+  setInbound(palletFolio: string) {
+    const found = this.inboundDetails().find(
+      (i) => i.PalletFolio === palletFolio,
+    );
+
     if (found) this.inbound.set(found as DetailInbound);
   }
 
   nextPage() {
     if (this.currentPage() < this.totalPages()) {
-      this.currentPage.update(p => p + 1);
+      this.currentPage.update((p) => p + 1);
     }
   }
 
   prevPage() {
     if (this.currentPage() > 1) {
-      this.currentPage.update(p => p - 1);
+      this.currentPage.update((p) => p - 1);
     }
   }
 }

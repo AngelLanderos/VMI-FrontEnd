@@ -18,10 +18,12 @@ export class UpdateLanding {
   @Input({ required: true }) stageName!: string;
 
   isLoading = signal(false);
+  updateDate = signal<string>('');
 
   /** 🔹 Form tipado correctamente */
   form = this.fb.group({
     files: new FormControl<File[] | null>(null),
+    updateDate: new FormControl<Date | null>(new Date()),
   });
 
   onFileChange(event: Event) {
@@ -42,6 +44,10 @@ export class UpdateLanding {
         formData.append('files', file);
       });
     }
+
+    let parseDate = new Date(this.updateDate());
+
+    formData.append('confirmationDate', parseDate.toISOString());
 
     Swal.fire({
       title: 'Confirmation',

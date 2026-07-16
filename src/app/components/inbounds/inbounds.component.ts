@@ -1,10 +1,4 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -15,10 +9,8 @@ import { InboundService } from '../../services/Inbound.service';
 import { CustomerService } from '../../services/Customer.service';
 import { UserStoreService } from '../../services/user-store.service';
 
-import {
-  CustomerResponse,
-  GeneralInbound
-} from '../../interface/Interfaces';
+import { CustomerResponse } from '../../interface/Interfaces';
+import { GeneralInbound } from '../../interface/inbounds.interface';
 
 @Component({
   selector: 'app-inbounds',
@@ -27,7 +19,6 @@ import {
   templateUrl: './inbounds.html',
 })
 export class Inbounds {
-
   /* ──────────────────────
    * DEPENDENCIES
    * ────────────────────── */
@@ -55,11 +46,8 @@ export class Inbounds {
   /* ──────────────────────
    * USER DATA
    * ────────────────────── */
-  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
-  storedCustomers = computed(() => this.userStore.user()?.customer ?? []);
-  isVantecUser = computed(() =>
-    this.userCustomers().includes('VANTEC')
-  );
+  VMIToken = signal<string>('');
+  isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
 
   /* ──────────────────────
    * FILTERED DATA
@@ -71,7 +59,7 @@ export class Inbounds {
     if (!inbounds?.length) return [];
 
     return customer
-      ? inbounds.filter(i => i._id.Customer === customer)
+      ? inbounds.filter((i) => i._id.Customer === customer)
       : inbounds;
   });
 
@@ -79,7 +67,7 @@ export class Inbounds {
    * PAGED DATA
    * ────────────────────── */
   totalPages = computed(() =>
-    Math.ceil(this.filteredInbounds().length / this.pageSize)
+    Math.ceil(this.filteredInbounds().length / this.pageSize),
   );
 
   pagedInbounds = computed(() => {
@@ -87,8 +75,8 @@ export class Inbounds {
     return this.filteredInbounds().slice(start, start + this.pageSize);
   });
 
-  showPagination = computed(() =>
-    this.filteredInbounds().length > this.pageSize
+  showPagination = computed(
+    () => this.filteredInbounds().length > this.pageSize,
   );
 
   /* ──────────────────────
@@ -114,7 +102,12 @@ export class Inbounds {
    * ────────────────────── */
   private loadData() {
     this.isLoading.set(true);
-    this.userCustomers.set(this.storedCustomers());
+
+    let tokenVMI = localStorage.getItem('tokenVMI') ?? '';
+    this.VMIToken.set(JSON.parse(tokenVMI));
+
+    let customer = localStorage.getItem('customer') ?? '';
+    this.userCustomers.set(JSON.parse(customer) ?? []);
 
     const inbounds$ = this.userCustomers().length
       ? this.inboundService
@@ -137,7 +130,7 @@ export class Inbounds {
       },
       error: () => this.isLoading.set(false),
     });
-  };
+  }
 
   /* ──────────────────────
    * PAGINATION ACTIONS
@@ -159,16 +152,13 @@ export class Inbounds {
    * NAVIGATION
    * ────────────────────── */
   showInboundList(folio: string, customer: string, isPartNumber: boolean) {
-    this.router.navigate(
-      [folio],
-      {
-        relativeTo: this.route,
-        queryParams: {
-          customer,
-          isPartNumber
-        }
-      }
-    );
+    this.router.navigate([folio], {
+      relativeTo: this.route,
+      queryParams: {
+        customer,
+        isPartNumber,
+      },
+    });
   }
 
   /* ──────────────────────
@@ -184,24 +174,20 @@ export class Inbounds {
       confirmButtonText: 'Confirm',
       cancelButtonColor: '#a42a2a',
       confirmButtonColor: '#166534',
-    }).then(res => {
+    }).then((res) => {
       if (!res.isConfirmed) return;
 
       this.inboundService
-        .getInboundsWithDetail(
-          this.userCustomers(),
-          this.VMIToken(),
-          false
-        )
-        .subscribe(res => {
+        .getInboundsWithDetail(this.userCustomers(), this.VMIToken(), false)
+        .subscribe((res) => {
           const worksheet = XLSX.utils.json_to_sheet(res.data);
           const workbook = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(workbook, worksheet, 'Inbounds');
           XLSX.writeFile(
             workbook,
-            `Inbounds_${new Date().toISOString().slice(0, 10)}.xlsx`
+            `Inbounds_${new Date().toISOString().slice(0, 10)}.xlsx`,
           );
         });
     });
-  };
+  }
 }

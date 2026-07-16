@@ -15,10 +15,13 @@ const SKIP_AUTH_URLS = [
   '/Inventory/GetInventoryByWarehouseAndCustomer',
   '/Inventory/GetInventoryDetails',
   '/Inventory/GetInventoryDetailsByCustomers',
+  '/Inventory/GetInventoryForHOVO',
 
-  '/Catalog/GetSimplifiedCustomerCatalog'
+  '/Catalog/GetSimplifiedCustomerCatalog',
+
+  '/ASN/GetASNForHOVO',
 ];
 
 export function shouldSkipAuth(url: string): boolean {
-  return SKIP_AUTH_URLS.some(endpoint => url.includes(endpoint));
-};
+  return SKIP_AUTH_URLS.some((endpoint) => url.includes(endpoint));
+}

@@ -6,6 +6,7 @@
       <tr class="text-center">
 
         <th>Stock</th>
+        <th>Ant.</th>
         <th>SKU</th>
         <th>EAN</th>
         <th>PartNumber</th>
@@ -16,6 +17,7 @@
         <th>SerialNumber</th>
         <th>Origin</th>
         <th>Destination</th>
+        <th>Status</th>
         <th>Details</th>
       </tr>
     </thead>
@@ -25,6 +27,7 @@
 
           <tr class="hover:bg-base-200">
             <td class="text-center">{{inventory.Stock}}</td>
+            <td class="text-center font-bold" [style.color]="InventoryAgingColor(GetInventoryAging(inventory.InboundDate))">{{GetInventoryAging(inventory.InboundDate)}}</td>
             <td class="text-center">{{inventory.SKU}}</td>
             <td class="text-center">{{inventory.EAN}}</td>
             <td class="text-center">{{inventory.PartNumber}}</td>
@@ -35,6 +38,7 @@
             <td class="text-center">{{inventory.SerialNumber}}</td>
             <td class="text-center">{{inventory.Origin}}</td>
             <td class="text-center">{{inventory.Destination}}</td>
+            <td class="text-center">{{inventory.Status}}</td>
             <td class="text-center" onclick="my_modal_6.showModal()" (click)=" setInventory(inventory.PartNumber)"><svg class="hover:bg-neutral-300 rounded" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 20 20"><g fill="#3b82f6" stroke-width="0.5" stroke="#3b82f6"><g opacity="0.2"><path d="M7.5 7.25a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0"/><path fill-rule="evenodd" d="M8.5 7.25a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1m0 4a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1m0 4a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2h-7a1 1 0 0 1-1-1" clip-rule="evenodd"/></g><path d="M6.5 6a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0 4a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0"/><path fill-rule="evenodd" d="M7.5 6.5A.5.5 0 0 1 8 6h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5m0 4A.5.5 0 0 1 8 10h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5m0 4A.5.5 0 0 1 8 14h8a.5.5 0 0 1 0 1H8a.5.5 0 0 1-.5-.5" clip-rule="evenodd"/></g></svg></td>
           </tr>
 

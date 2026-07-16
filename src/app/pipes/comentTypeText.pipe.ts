@@ -4,9 +4,8 @@ import { Pipe, type PipeTransform } from '@angular/core';
   name: 'ComentTypeText',
 })
 export class ComentTypeTextPipe implements PipeTransform {
-
   transform(commentType: string): unknown {
-    switch(commentType.toLowerCase()){
+    switch (commentType.toLowerCase()) {
       case 'asignation':
         return 'Asignación';
       case 'resolution':
@@ -16,8 +15,7 @@ export class ComentTypeTextPipe implements PipeTransform {
       case 'correction':
         return 'Correción';
       default:
-        return 'Informativo'
+        return 'Informativo';
     }
   }
-
 }

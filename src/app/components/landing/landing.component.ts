@@ -5,17 +5,16 @@ import { LandingService } from '../../services/Landing.service';
 import { DatePipe, NgClass } from '@angular/common';
 import { PartNumberList } from './partNumberList/partNumberList';
 import { CustomerService } from '../../services/Customer.service';
+import { CustomerResponse } from '../../interface/Interfaces';
 import {
-  CustomerResponse,
   LandingInterface,
   LandingStage,
-} from '../../interface/Interfaces';
+} from '../../interface/landing.interface';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
 import { RouterLink } from '@angular/router';
 import { UserStoreService } from '../../services/user-store.service';
 import { ShowFileComponent } from './show-file/show-file.component';
-import { loginResponse } from '../../interface/TicketInterfaces';
 
 @Component({
   selector: 'landing',
@@ -56,14 +55,16 @@ export class Landing {
     'Oversea travel',
     'On customs agent warehouse',
     'Custom crossing',
-    'On nacional transit to VLM',
-    'On VLM warehouse',
+    'On nacional transit to LML',
+    'On LML warehouse',
     'On reception proccess',
+    'Reception completed',
   ];
 
   storedCustomer = computed(() => this.userStore.user()?.customer!);
 
   isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
+  isHOVOUser = computed(() => this.userCustomers().includes('HOVO'));
   allLandingsPartNumbers = computed(() =>
     this.landings()
       .map((landing) => landing.partNumbers)
@@ -93,9 +94,10 @@ export class Landing {
   stageName = signal<string>('');
 
   ngOnInit() {
-    this.userCustomers.set(this.storedCustomer() ?? []);
+    let customer = localStorage.getItem('customer') ?? '';
 
-    console.log(this.userCustomers());
+    this.userCustomers.set(JSON.parse(customer) ?? []);
+
     this.isLoading.set(true);
 
     this.landingService.getLandings(this.userCustomers()).subscribe({
@@ -140,7 +142,7 @@ export class Landing {
       return;
     }
 
-    if (!this.isVantecUser()) return;
+    if (!this.isVantecUser() && !this.isHOVOUser()) return;
 
     const nextAllowedIndex = this.getNextStageIndex(stages);
 

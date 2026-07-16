@@ -93,7 +93,7 @@
 
         <fieldset class="fieldset mb-3">
           <legend class="fieldset-legend">Unit Price</legend>
-          <input class="input w-full" type="number" formControlName="unitPrice" min="1"/>
+          <input class="input w-full" type="number" formControlName="unitPrice" min=".1"/>
           @if (f.landingType.touched && f.landingType.invalid) {
           <!-- <p class="text-red-600 mt-1">Select a landing type</p> -->
           }

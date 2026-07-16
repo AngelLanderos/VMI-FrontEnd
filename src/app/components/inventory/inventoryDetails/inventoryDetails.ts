@@ -1,5 +1,5 @@
 import { Component, effect, input } from '@angular/core';
-import { DetailInventory } from '../../../interface/Interfaces';
+import { DetailInventory } from '../../../interface/inventory.interface';
 
 @Component({
   selector: 'inventory-details',
@@ -7,7 +7,6 @@ import { DetailInventory } from '../../../interface/Interfaces';
   templateUrl: './inventoryDetails.html',
 })
 export class InventoryDetails {
-
   currentInventory = input.required<DetailInventory>();
 
   keyValueArray: { key: string; value: any }[] = [];
@@ -20,9 +19,8 @@ export class InventoryDetails {
       this.keyValueArray = Object.entries(inventory).map(([key, value]) => ({
         key,
         value,
-        isDate: value instanceof Date || !isNaN(Date.parse(value))
+        isDate: value instanceof Date || !isNaN(Date.parse(value)),
       }));
     });
   }
-
- }
+}

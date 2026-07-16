@@ -23,6 +23,7 @@
     <table class="table table-sm">
       <thead>
         <tr class="text-center">
+          <th>Pallet Number</th>
           <th>InboundDate</th>
           <th>Container</th>
           <th>SKU</th>
@@ -33,6 +34,7 @@
           <th>SerialNumber</th>
           <th>Origin</th>
           <th>Destination</th>
+          <th>Total Quantity</th>
           <th>Details</th>
         </tr>
       </thead>
@@ -40,7 +42,8 @@
       <tbody>
         @for (inbound of paginatedInbounds(); track inbound.InboundFolio) {
           <tr class="hover:bg-base-200">
-            <td class="text-center">{{ inbound.InboundDate | date }}</td>
+            <td class="text-center">{{ inbound.UserPalletNumber}}</td>
+            <td class="text-center">{{ inbound.InboundDate | date:'dd/MM/yy' : 'UTC' }}</td>
             <td class="text-center">{{ inbound.Container }}</td>
             <td class="text-center">{{ inbound.SKU }}</td>
             <td class="text-center">{{ inbound.EAN }}</td>
@@ -48,11 +51,13 @@
             <td class="text-center">{{ inbound.Invoice }}</td>
             <td class="text-center">{{ inbound.PackingList }}</td>
             <td class="text-center">{{ inbound.SerialNumber }}</td>
+            <!-- <td class="text-center">{{ inbound.Se }}</td> -->
             <td class="text-center">{{ inbound.Origin }}</td>
             <td class="text-center">{{ inbound.Destination }}</td>
+            <td class="text-center">{{ inbound.TotalQuantity }}</td>
             <td class="text-center cursor-pointer"
                 onclick="my_modal_4.showModal()"
-                (click)="setInbound(inbound.InboundFolio)">
+                (click)="setInbound(inbound.PalletFolio)">
               <svg xmlns="http://www.w3.org/2000/svg" class="hover:bg-blue-200 rounded" width="24" height="24" viewBox="0 0 24 24"><path fill="#3b82f6" d="M7 9V7h14v2zm0 4v-2h14v2zm0 4v-2h14v2zM4 9q-.425 0-.712-.288T3 8t.288-.712T4 7t.713.288T5 8t-.288.713T4 9m0 4q-.425 0-.712-.288T3 12t.288-.712T4 11t.713.288T5 12t-.288.713T4 13m0 4q-.425 0-.712-.288T3 16t.288-.712T4 15t.713.288T5 16t-.288.713T4 17"/></svg>
             </td>
           </tr>
@@ -65,6 +70,7 @@
             </td>
           </tr>
         }
+
       </tbody>
     </table>
   </div>

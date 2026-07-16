@@ -8,7 +8,6 @@ import { CommonModule } from '@angular/common';
 import { passwordMatchValidator } from '../../utilities/ticket.utilities';
 import { AlertHelper } from '../../helpers/alert.helper';
 import Swal from 'sweetalert2';
-import { Color, ColorMap } from '../../interface/TicketInterfaces';
 import { UserStoreService } from '../../services/user-store.service';
 
 @Component({
@@ -25,6 +24,7 @@ export class LoginComponent {
   authService = inject(AuthService);
   userStore = inject(UserStoreService);
 
+  // notUserAssosiatedToEmail = signal<boolean>(false);
   notUserAssosiatedToEmail = signal<boolean>(false);
   notFoundUser = signal<boolean>(false);
   isWrongPassword = signal<boolean>(false);
@@ -88,7 +88,7 @@ export class LoginComponent {
         },
       });
 
-    this.showChangePasswordModal.set(false);
+    this.showChangePasswordModal.set(false); 
   }
 
   login() {
@@ -107,6 +107,10 @@ export class LoginComponent {
           );
           return;
         }
+
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('customer', JSON.stringify(res.customer));
+        localStorage.setItem('tokenVMI', JSON.stringify(res.VMIToken));
 
         this.router.navigate(['/dashboard']);
       },

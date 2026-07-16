@@ -7,19 +7,17 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import { FileInputControlComponent } from '../../../shared/file-input-control/file-input-control.component'; // ajusta la ruta
+import { CatalogItems, CustomerResponse } from '../../../interface/Interfaces';
 import {
-  CatalogItems,
   CreateJourney,
-  CustomerResponse,
   PartNumberInfo,
   SelectedPartNumber,
-} from '../../../interface/Interfaces';
+} from '../../../interface/landing.interface';
 import { LandingService } from '../../../services/Landing.service';
 import Swal from 'sweetalert2';
 import { AlertHelper } from '../../../helpers/alert.helper';
 import { CustomerService } from '../../../services/Customer.service';
 import { CatalogService } from '../../../services/Catalog.service';
-import { isEmpty } from 'rxjs';
 import { UserStoreService } from '../../../services/user-store.service';
 import { CurrencyPipe } from '@angular/common';
 
@@ -43,7 +41,7 @@ export class CreateLanding {
   customerCatalog = signal<CatalogItems[]>([]);
   selectedPartNumber = signal<CatalogItems | null>(null);
   currentUser = computed(() => this.userStore.user()?.username);
-  VMIToken = computed(() => this.userStore.user()?.VMIToken!);
+  VMIToken = signal<string>('');
 
   landingForm = this.fb.group({
     landingType: ['', Validators.required],
@@ -89,6 +87,9 @@ export class CreateLanding {
   }
 
   ngOnInit() {
+    let tokenVMI = localStorage.getItem('tokenVMI') ?? '';
+    this.VMIToken.set(JSON.parse(tokenVMI));
+
     this.customerService.getCustomers().subscribe({
       next: (res) => {
         this.allCustomers.set(
@@ -177,6 +178,7 @@ export class CreateLanding {
 
           this.landingForm.reset();
           this.partNumberList.set([]);
+          window.location.reload();
         },
         error: (error) => {
           Swal.fire({
@@ -210,7 +212,7 @@ export class CreateLanding {
         updated[index] = {
           ...updated[index],
           TotalQuantity: updated[index].TotalQuantity + totalQuantity,
-          UnitPrice: unitPrice, // 👈 puedes decidir si sobrescribes o no
+          UnitPrice: unitPrice, //  sobrescribes o no
         };
 
         return updated;
@@ -227,7 +229,7 @@ export class CreateLanding {
       ];
     });
 
-    // Limpieza UX
+    // Clear
     this.landingForm.controls['partNumber'].reset();
     this.landingForm.controls['totalQuantity'].reset();
     this.landingForm.controls['unitPrice'].reset();

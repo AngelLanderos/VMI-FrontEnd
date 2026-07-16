@@ -1,10 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 export class TicketUtilites {
-
-  static switchTicketFilter(role: string, userName: string, area: string){
-
-    switch(role){
-
+  static switchTicketFilter(role: string, userName: string, area: string) {
+    switch (role) {
       case 'user':
         return {
           createdBy: userName,
@@ -12,20 +9,19 @@ export class TicketUtilites {
 
       case 'manager':
         return {
-          area: area
+          area: area,
         };
 
       default:
-        return {}
-
+        return {};
     }
-
   }
-
 }
 
-
-export function passwordMatchValidator(passwordField: string, confirmPasswordField: string): ValidatorFn {
+export function passwordMatchValidator(
+  passwordField: string,
+  confirmPasswordField: string,
+): ValidatorFn {
   return (formGroup: AbstractControl): ValidationErrors | null => {
     const password = formGroup.get(passwordField)?.value;
     const confirmPassword = formGroup.get(confirmPasswordField)?.value;

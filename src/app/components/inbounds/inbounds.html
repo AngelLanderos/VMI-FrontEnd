@@ -100,7 +100,7 @@
         </h2>
 
         <div class="text-sm">
-          {{ inbound._id.InboundDate | date:'short' }}
+          {{ inbound._id.InboundDate | date:'dd/MM/yy' : 'UTC' }}
         </div>
 
         @if (isVantecUser() || userCustomers().length > 1) {

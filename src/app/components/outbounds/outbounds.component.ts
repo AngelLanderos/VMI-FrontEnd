@@ -1,10 +1,4 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  signal
-} from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -15,7 +9,8 @@ import { OutboundService } from '../../services/Outbound.service';
 import { CustomerService } from '../../services/Customer.service';
 import { UserStoreService } from '../../services/user-store.service';
 
-import { CustomerResponse, GeneralOutbound } from '../../interface/Interfaces';
+import { CustomerResponse } from '../../interface/Interfaces';
+import { GeneralOutbound } from '../../interface/outbounds.interface';
 
 @Component({
   selector: 'app-outbounds',
@@ -24,7 +19,6 @@ import { CustomerResponse, GeneralOutbound } from '../../interface/Interfaces';
   templateUrl: './outbounds.html',
 })
 export class Outbounds {
-
   /* ──────────────────────
    * DEPENDENCIES
    * ────────────────────── */
@@ -52,11 +46,9 @@ export class Outbounds {
   /* ──────────────────────
    * USER DATA
    * ────────────────────── */
-  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
-  storedCustomers = computed(() => this.userStore.user()?.customer ?? []);
-  isVantecUser = computed(() =>
-    this.userCustomers().includes('VANTEC')
-  );
+  VMIToken = signal<string>('');
+  // storedCustomers = computed(() => this.userStore.user()?.customer ?? []);
+  isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
 
   /* ──────────────────────
    * FILTERED DATA
@@ -68,7 +60,7 @@ export class Outbounds {
     if (!outbounds?.length) return [];
 
     return customer
-      ? outbounds.filter(o => o._id.Customer === customer)
+      ? outbounds.filter((o) => o._id.Customer === customer)
       : outbounds;
   });
 
@@ -76,7 +68,7 @@ export class Outbounds {
    * PAGED DATA
    * ────────────────────── */
   totalPages = computed(() =>
-    Math.ceil(this.filteredOutbounds().length / this.pageSize)
+    Math.ceil(this.filteredOutbounds().length / this.pageSize),
   );
 
   pagedOutbounds = computed(() => {
@@ -84,8 +76,8 @@ export class Outbounds {
     return this.filteredOutbounds().slice(start, start + this.pageSize);
   });
 
-  showPagination = computed(() =>
-    this.filteredOutbounds().length > this.pageSize
+  showPagination = computed(
+    () => this.filteredOutbounds().length > this.pageSize,
   );
 
   /* ──────────────────────
@@ -111,7 +103,12 @@ export class Outbounds {
    * ────────────────────── */
   private loadData() {
     this.isLoading.set(true);
-    this.userCustomers.set(this.storedCustomers());
+
+    let tokenVMI = localStorage.getItem('tokenVMI') ?? '';
+    this.VMIToken.set(JSON.parse(tokenVMI));
+
+    let customer = localStorage.getItem('customer') ?? '';
+    this.userCustomers.set(JSON.parse(customer) ?? []);
 
     const outbounds$ = this.userCustomers().length
       ? this.outboundService
@@ -156,14 +153,11 @@ export class Outbounds {
    * NAVIGATION
    * ────────────────────── */
   showOutboundList(folio: string, customer: string) {
-    this.router.navigate(
-      [folio],
-      {
-        relativeTo: this.route,
-        queryParams: customer ? { customer } : undefined
-      }
-    );
-  };
+    this.router.navigate([folio], {
+      relativeTo: this.route,
+      queryParams: customer ? { customer } : undefined,
+    });
+  }
 
   /* ──────────────────────
    * EXPORT
@@ -178,22 +172,18 @@ export class Outbounds {
       confirmButtonText: 'Confirm',
       cancelButtonColor: '#a42a2a',
       confirmButtonColor: '#166534',
-    }).then(res => {
+    }).then((res) => {
       if (!res.isConfirmed) return;
 
       this.outboundService
-        .getOutboundsWithDetail(
-          this.userCustomers(),
-          this.VMIToken(),
-          false
-        )
-        .subscribe(res => {
+        .getOutboundsWithDetail(this.userCustomers(), this.VMIToken(), false)
+        .subscribe((res) => {
           const worksheet = XLSX.utils.json_to_sheet(res.data);
           const workbook = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(workbook, worksheet, 'Outbounds');
           XLSX.writeFile(
             workbook,
-            `Outbounds_${new Date().toISOString().slice(0, 10)}.xlsx`
+            `Outbounds_${new Date().toISOString().slice(0, 10)}.xlsx`,
           );
         });
     });

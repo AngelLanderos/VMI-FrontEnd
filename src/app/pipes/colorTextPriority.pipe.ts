@@ -5,15 +5,12 @@ import { Color, ColorMap } from '../interface/TicketInterfaces';
   name: 'ColorTextPriority',
 })
 export class ColorTextPriorityPipe implements PipeTransform {
-
   transform(priority: string): unknown {
-
     return ColorMap[this.getColorByPriority(priority)];
-
   }
 
   private getColorByPriority(priority: string): Color {
-    switch(priority.toLowerCase()){
+    switch (priority.toLowerCase()) {
       case 'low':
         return Color.green;
       case 'medium':
@@ -24,5 +21,4 @@ export class ColorTextPriorityPipe implements PipeTransform {
         return Color.grey;
     }
   }
-
 }

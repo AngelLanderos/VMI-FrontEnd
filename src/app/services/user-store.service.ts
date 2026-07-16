@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { CurrentUser } from '../interface/Interfaces';
+import { CurrentUser } from '../interface/user.interface';
 
 @Injectable({
   providedIn: 'root',

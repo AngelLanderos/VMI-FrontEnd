@@ -6,13 +6,12 @@ import { defaultUrlMatcher } from '@angular/router';
   name: 'CommentTypeColor',
 })
 export class CommentTypeColorPipe implements PipeTransform {
-
   transform(comment: string): unknown {
     return ColorMap[this.getColor(comment)];
   }
 
-  private getColor(comment: string) : Color{
-    switch(comment.toLowerCase()){
+  private getColor(comment: string): Color {
+    switch (comment.toLowerCase()) {
       case 'asignation':
         return Color.blue;
       case 'resolution':
@@ -20,10 +19,9 @@ export class CommentTypeColorPipe implements PipeTransform {
       case 'confirmation':
         return Color.green;
       case 'correction':
-        return Color.orange
+        return Color.orange;
       default:
-        return Color.grey
+        return Color.grey;
     }
   }
-
 }

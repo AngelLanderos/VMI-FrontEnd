@@ -2,9 +2,9 @@ import { Component, effect, inject, input, signal } from '@angular/core';
 import { LandingService } from '../../../services/Landing.service';
 import {
   LandingInterface,
-  LandingPartNumberResponse,
   LandingStage,
-} from '../../../interface/Interfaces';
+  LandingPartNumberResponse,
+} from '../../../interface/landing.interface';
 import { CatalogService } from '../../../services/Catalog.service';
 import * as XLSX from 'xlsx';
 import Swal from 'sweetalert2';
@@ -76,7 +76,7 @@ export class PartNumberList {
       cancelButtonColor: '#a42a2a',
       confirmButtonColor: '#166534',
       confirmButtonText: 'Confirm',
-      target: document.getElementById('my_modal_5')
+      target: document.getElementById('my_modal_5'),
     }).then((res) => {
       if (res.isConfirmed) {
         const landing = this.currentLanding()!;
@@ -94,7 +94,7 @@ export class PartNumberList {
           Boxes: partNumber.boxQuantity,
           TotalQuantity: partNumber.totalParts,
           UnitPrice: partNumber.unitPrice,
-          Total: partNumber.totalParts * partNumber.unitPrice
+          Total: partNumber.totalParts * partNumber.unitPrice,
         }));
 
         if (!dataToExport.length) {
@@ -111,7 +111,7 @@ export class PartNumberList {
 
         XLSX.writeFile(
           workbook,
-          `Landing_${new Date().toISOString().slice(0, 10)}.xlsx`
+          `Landing_${new Date().toISOString().slice(0, 10)}.xlsx`,
         );
       }
     });

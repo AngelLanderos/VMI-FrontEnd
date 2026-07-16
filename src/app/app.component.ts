@@ -8,7 +8,7 @@ import { UserStoreService } from './services/user-store.service';
   selector: 'app-root',
   imports: [RouterOutlet],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  styleUrl: './app.component.css',
 })
 export class AppComponent {
   title = 'VMI';
@@ -16,7 +16,7 @@ export class AppComponent {
   private authService = inject(AuthService);
   private userStore = inject(UserStoreService);
   private router = inject(Router);
-  isSessionReady : boolean = false;
+  isSessionReady: boolean = false;
 
   ngOnInit() {
     this.authService.initSession().subscribe({
@@ -25,9 +25,7 @@ export class AppComponent {
       },
       error: () => {
         this.isSessionReady = true;
-      }
+      },
     });
   }
-
-
 }

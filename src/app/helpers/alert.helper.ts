@@ -27,10 +27,9 @@ export class AlertHelper {
     text: string,
     timer: number = 2000,
     icon: SweetAlertIcon = 'success',
-    confirmButtonColor: string = 'green'
+    confirmButtonColor: string = 'green',
   ) {
     return Swal.fire({
-    
       title,
       text,
       icon,
@@ -44,7 +43,7 @@ export class AlertHelper {
     title: string,
     text: string,
     icon: SweetAlertIcon = 'error',
-    confirmButtonColor: string = 'red'
+    confirmButtonColor: string = 'red',
   ) {
     return Swal.fire({
       title,

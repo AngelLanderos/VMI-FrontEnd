@@ -1,5 +1,5 @@
 import { Component, effect, input } from '@angular/core';
-import { DetailInbound } from '../../../interface/Interfaces';
+import { DetailInbound } from '../../../interface/inbounds.interface';
 import { DatePipe } from '@angular/common';
 
 @Component({
@@ -8,23 +8,20 @@ import { DatePipe } from '@angular/common';
   templateUrl: './inboundDetails.html',
 })
 export class InboundDetails {
-
   currentInbound = input.required<DetailInbound>();
 
   keyValueArray: { key: string; value: any }[] = [];
 
   constructor() {
-  effect(() => {
-    const inbound = this.currentInbound();
-    if (!inbound) return;
+    effect(() => {
+      const inbound = this.currentInbound();
+      if (!inbound) return;
 
-    this.keyValueArray = Object.entries(inbound).map(([key, value]) => ({
-      key,
-      value,
-      isDate: value instanceof Date || !isNaN(Date.parse(value))
-    }));
-  });
-}
-
-
+      this.keyValueArray = Object.entries(inbound).map(([key, value]) => ({
+        key,
+        value,
+        isDate: value instanceof Date || !isNaN(Date.parse(value)),
+      }));
+    });
+  }
 }

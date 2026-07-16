@@ -19,6 +19,7 @@ export class FormUtils {
   static emailPattern = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,4}$';
   static notOnlySpacesPattern = '^[a-zA-Z0-9]+$';
 
+  //Switch awoll to control different errors
   static getTextError(errors: ValidationErrors) {
     for (const key of Object.keys(errors)) {
       switch (key) {
@@ -77,7 +78,7 @@ export class FormUtils {
 
   static getFieldErrorInArray(
     formArray: FormArray,
-    index: number
+    index: number,
   ): string | null {
     if (formArray.controls.length === 0) return null;
 
@@ -96,9 +97,8 @@ export class FormUtils {
   }
 
   static async checkingServerResponse(
-    control: AbstractControl
+    control: AbstractControl,
   ): Promise<ValidationErrors | null> {
-
     await sleep(); // 2 segundos y medio
 
     const formValue = control.value;

@@ -5,6 +5,24 @@
     </h3>
 
     <form (submit)="submit(); $event.preventDefault()">
+
+      <div class="grid grid-cols-2">
+
+        <h3 class="text-xl font-semibold mb-5">
+          Pick a date:
+        </h3>
+
+        <input
+          type="date"
+          class="file-input w-full mb-4 "
+          multiple
+          #updateDateInput
+          (change)="updateDate.set(updateDateInput.value)"
+          accept=".pdf,.xlsx,.xls"
+        />
+
+      </div>
+
       <input
         type="file"
         class="file-input w-full mb-4"

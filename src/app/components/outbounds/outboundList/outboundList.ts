@@ -4,7 +4,10 @@ import { DatePipe } from '@angular/common';
 
 import { OutboundService } from '../../../services/Outbound.service';
 import { UserStoreService } from '../../../services/user-store.service';
-import { DetailOutbound, ListOutbound } from '../../../interface/Interfaces';
+import {
+  DetailOutbound,
+  ListOutbound,
+} from '../../../interface/outbounds.interface';
 import { OutboundDetails } from '../outboundDetails/outboundDetails';
 
 @Component({
@@ -14,7 +17,6 @@ import { OutboundDetails } from '../outboundDetails/outboundDetails';
   templateUrl: './outboundList.html',
 })
 export class OutboundList {
-
   /* -------------------- DEPENDENCIES -------------------- */
   private outboundService = inject(OutboundService);
   private route = inject(ActivatedRoute);
@@ -65,18 +67,18 @@ export class OutboundList {
     RegistrationDateAndTime: new Date(),
     IMMEX: false,
     JOB: '',
-    CDN: ''
+    CDN: '',
   });
 
   /* -------------------- TOKEN -------------------- */
-  VMIToken = computed(() => this.userStore.user()?.VMIToken ?? '');
+  VMIToken = signal<string>('');
 
   /* -------------------- PAGINATION -------------------- */
   pageSize = signal(15);
   currentPage = signal(1);
 
   totalPages = computed(() =>
-    Math.ceil(this.outboundList().length / this.pageSize())
+    Math.ceil(this.outboundList().length / this.pageSize()),
   );
 
   paginatedOutbounds = computed(() => {
@@ -87,46 +89,55 @@ export class OutboundList {
 
   /* -------------------- LIFECYCLE -------------------- */
   ngOnInit() {
-
     let customer: string | null = '';
     let isPartNumber = false;
 
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.subscribe((params) => {
       customer = params.get('customer');
       isPartNumber = params.get('isPartNumber') === 'true';
     });
 
     const id = this.route.snapshot.paramMap.get('id') ?? '';
 
+    let tokenVMI = localStorage.getItem('tokenVMI') ?? '';
+    this.VMIToken.set(JSON.parse(tokenVMI));
+
     const request$ = isPartNumber
-      ? this.outboundService.getOutboundPartNumberDetails(id, customer, this.VMIToken())
+      ? this.outboundService.getOutboundPartNumberDetails(
+          id,
+          customer,
+          this.VMIToken(),
+        )
       : this.outboundService.getOutboundDetails(id, customer, this.VMIToken());
 
     request$.subscribe({
-      next: res => {
+      next: (res) => {
+        console.log(res);
         this.outboundList.set(res.data ?? []);
         this.outboundDetails.set(res.data ?? []);
         this.currentPage.set(1); // reset al cargar
       },
-      error: err => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
   /* -------------------- ACTIONS -------------------- */
-  setOutbound(outboundFolio: string) {
-    const found = this.outboundDetails().find(o => o.OutboundFolio === outboundFolio);
+  setOutbound(palletFolio: string) {
+    const found = this.outboundDetails().find(
+      (o) => o.PalletFolio === palletFolio,
+    );
     if (found) this.outbound.set(found as DetailOutbound);
   }
 
   nextPage() {
     if (this.currentPage() < this.totalPages()) {
-      this.currentPage.update(p => p + 1);
+      this.currentPage.update((p) => p + 1);
     }
   }
 
   prevPage() {
     if (this.currentPage() > 1) {
-      this.currentPage.update(p => p - 1);
+      this.currentPage.update((p) => p - 1);
     }
   }
 }

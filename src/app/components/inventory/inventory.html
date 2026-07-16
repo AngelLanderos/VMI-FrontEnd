@@ -21,12 +21,15 @@
         @for (customer of allCustomers(); track customer.customerName) {
           <option [value]="customer.customerName">
             {{ customer.customerName }}
+
           </option>
         }
       </select>
     }
 
-    <label class="input flex-1">
+    @if (!isHOVOUser() && !isDONALDSONUser()) {
+      <label class="input flex-1">
+
       <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
@@ -35,11 +38,12 @@
         type="search"
         placeholder="Search part number"
         (input)="filterText.set($any($event.target).value)" />
-    </label>
+      </label>
+    }
 
   </div>
 
-  <div class="flex justify-end">
+     <div class="flex justify-end">
     <button
       class="btn bg-green-700 text-white border-green-700 hover:bg-green-800"
       (click)="exportData()">
@@ -47,9 +51,11 @@
     </button>
   </div>
 
+
+
 </div>
 
-@if (showPagination()) {
+<!-- @if (showPagination()) {
   <div class="flex justify-end mb-3">
     <div class="join">
       <button class="join-item btn btn-sm"
@@ -70,7 +76,7 @@
         [disabled]="currentPage() === totalPages()">»</button>
     </div>
   </div>
-}
+} -->
 
 @if (isLoading()) {
   <div class="flex justify-center mt-10">
@@ -78,15 +84,86 @@
   </div>
 }
 
-@if (!isLoading() && filteredInventoryLogs().length == 0) {
-  <div class="text-center text-2xl text-white mt-10 text-neutral-900">
-    No inventory to show
-  </div>
-}
 
-<div
+  @if (!isLoading() && filteredInventoryLogs().length == 0 && SpecialReporHOVO.length === 0) {
+    <div class="text-center text-2xl text-white mt-10 text-neutral-900">
+      No inventory to show
+    </div>
+  }
+
+
+
+@if (isHOVOUser() || isDONALDSONUser()) {
+
+  <pagination-controls class="my-pagination" (pageChange)="pages = $event" previousLabel="" nextLabel=""></pagination-controls>
+
+    <section class="scroll-container">
+    <div class="row gx-1 mt-1">
+      <div class="col-12">
+        <table class="table table-dark table-striped table-bordered bg-base-100 border-base-content/5">
+         <thead>
+            <tr id="header" class="text-center lh-1">
+              <th class="px-1 py-1">Container</th>
+              <th class="px-1 py-1">Folio</th>
+              <th class="px-1 py-1">Load</th>
+              <th class="px-1 py-1">Carrier</th>
+              <th class="px-1 py-1">Date</th>
+              <th class="px-1 py-1">Status</th>
+              <th class="px-1 py-1">Pallet #</th>
+              <th class="px-1 py-1">Equivalent</th>
+              <th class="px-1 py-1">Part #</th>
+              <th class="px-1 py-1">Description</th>
+              <th class="px-1 py-1">Grade</th>
+              <th class="px-1 py-1" colspan="2">Slit</th>
+              <th class="px-1 py-1" colspan="2">Weight</th>
+              <th class="px-1 py-1">Rolls Qty</th>
+              <th class="px-1 py-1">Rolls</th>
+              <th class="px-1 py-1">Lot</th>
+              <th class="px-1 py-1">Requirement Folio</th>
+              <th class="px-1 py-1">Purchase Order</th>
+              <th class="px-1 py-1">Ship Date</th>
+              <th class="px-1 py-1">Shipping To</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            @for (item of SpecialReporHOVO | paginate:{itemsPerPage:pageSize, currentPage: pages}; track $index) {
+              <tr class="text-center lh-1 hover:bg-base-200 hover:font-semibold">
+                <td class="content-item px-1 py-1">{{item._id.Container}}</td>
+                <td class="content-item px-1 py-1">{{item._id.Folio}}</td>
+                <td class="content-item px-1 py-1">{{item._id.Load}}</td>
+                <td class="content-item px-1 py-1">{{item.Status === "INPENDING" ?  "N/A" : "Transmixa"}}</td>
+                <td class="content-item px-1 py-1">{{item._id.Date | date : "dd/MM/yyyy":"UTC"}}</td>
+                <td class="content-item px-1 py-1 font-semibold" [style.color]="StatusColor(item.Status)"> {{ item.Status }} </td>
+                <td class="content-item px-1 py-1">{{item._id.PalletNumber}}</td>
+                <td class="content-item px-1 py-1">{{item._id.Equivalent}}</td>
+                <td class="content-item px-1 py-1">{{item._id.PartNumber}}</td>
+                <td class="content-item px-1 py-1">{{item._id.Description}}</td>
+                <td class="content-item px-1 py-1">{{item._id.Grade}}</td>
+                <td class="content-item px-1 py-1">{{item._id.SlitWidth}}</td>
+                <td class="content-item px-1 py-1">{{item._id.SlitWidthUnit}}</td>
+                <td class="content-item px-1 py-1">{{item.TotalLB}}</td>
+                <td class="content-item px-1 py-1">{{item._id.WeightUnit}}</td>
+                <td class="content-item px-1 py-1">{{item.Serials.length}}</td>
+                <td class="content-item px-1 py-1">{{ConcatText(item.Serials)}}</td>
+                <td class="content-item px-1 py-1">{{item._id.Lot}}</td>
+                <td class="content-item px-1 py-1">{{item.Status === 'INPENDING' || item.Status === 'INVENTORY' ? 'N/A' : item._id.RequirementFolio}}</td>
+                <td class="content-item px-1 py-1">{{item.Status === 'INPENDING' || item.Status === 'INVENTORY' ? 'N/A' : item._id.CustomerPO}}</td>
+                <td class="content-item px-1 py-1">{{item.Status === 'INPENDING' || item.Status === 'INVENTORY' ? 'N/A' : item._id.DeliveryDate | date : "dd/MM/yyyy" : "UTC"}}</td>
+                <td class="content-item px-1 py-1">{{item.Status === 'INPENDING' || item.Status === 'INVENTORY' ? 'N/A' : item._id.ShipTo}}</td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+} @else {
+
+  <div
   class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-
   @for (inventoryLog of pagedInventoryLogs(); track inventoryLog._id.PartNumber) {
 
     <div class="card bg-base-100 shadow-lg min-h-[10rem]">
@@ -94,10 +171,24 @@
 
         <h2 class="font-semibold">
           Part Number:
-          <span class="text-blue-500 font-bold">
+          <span class="text-blue-500 font-bold  ">
             {{ inventoryLog._id.PartNumber }}
           </span>
         </h2>
+        <div class="grid grid-cols-2">
+          <h2 class="font-semibold">
+            Stock:
+            <span class="text-blue-500 font-bold">
+              {{ inventoryLog.StockTotal}}
+            </span>
+          </h2>
+          <h2 class="font-semibold">
+            Reserved:
+            <span class="text-blue-500 font-bold">
+              {{ inventoryLog.ReservedStock}}
+            </span>
+          </h2>
+        </div>
 
         @if (userCustomers().length > 1 || isVantecUser()) {
           <div class="text-red-900 font-semibold">
@@ -119,6 +210,7 @@
       </div>
     </div>
 
-  }
+    }
+  </div>
 
-</div>
+}
