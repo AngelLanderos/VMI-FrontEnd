@@ -1,0 +1,109 @@
+<div class="w-full ml-10">
+  <div class="bg-neutral-200 w-3/4 mt-5 rounded-sm shadow-lg">
+    <h1 class="justify-self-center font-bold text-xl pt-3">Nuevo usuario</h1>
+    <form action="" >
+      <div class="grid ml-5">
+        <fieldset class="fieldset mx-2 w-full">
+          <legend class="fieldset-legend">Nombre del usuario</legend>
+          <input type="text" class="input w-11/12" formControlName="username"/>
+          <p class="label">Nombre completo del usuario</p>
+        </fieldset>
+      </div>
+
+      <div class="grid ml-5 w-full">
+        <fieldset class="fieldset mx-2">
+          <legend class="fieldset-legend">Correo electronico</legend>
+          <input type="text" class="input w-11/12" placeholder="" formControlName="email"/>
+
+        </fieldset>
+      </div>
+
+      <div class="grid grid-cols-4 ml-5">
+        <fieldset class="fieldset mx-1">
+          <legend class="fieldset-legend">Area</legend>
+          <!-- <select class="select w-11/12" formControlName="area">
+            <option disabled selected>Pick a color</option>
+            @for (area of areas; track $index) {
+              <option [value]="area">{{area}}</option>
+            }
+          </select> -->
+          <p class="label">Área a la que pertenece el usuario</p>
+        </fieldset>
+
+        <!-- s -->
+
+        <fieldset class="fieldset mx-3">
+          <legend class="fieldset-legend">Número de nómina</legend>
+          <input type="number" class="input w-11/12" min="0" formControlName="employeeId"/>
+
+        </fieldset>
+
+        <div>
+          <!-- <button class="btn btn-neutral btn-wide mt-9" [disabled]="userForm.invalid" (click)="createUser()">Crear usuario</button> -->
+        </div>
+
+      </div>
+      <!-- </div> -->
+    </form>
+  </div>
+
+  <div class="bg-neutral-200 w-3/4 mt-5 rounded-sm shadow-lg">
+    <h1 class="justify-self-center font-bold text-xl pt-3">Administrar usuarios</h1>
+
+    <div class="w-11/12 my-3 justify-self-center">
+      <table class="table table-sm bg-stone-100 mx-4">
+        <!-- head -->
+        <thead>
+          <tr>
+            <th></th>
+            <th>Nombre de usuario</th>
+            <th>Área</th>
+            <th>Correo electronico</th>
+            <th>Rol</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- row 1 -->
+           <!-- @for (user of users(); track $index; let index = $index) {
+             <tr class="hover:bg-base-200">
+               <th>{{user.employeeId}}</th>
+               <td>{{user.username}}</td>
+               <td>{{user.area}}</td>
+               <td>{{user.email}}</td>
+               <td>{{user.rol | RolName}}</td>
+               <td>
+                 <button class="mx-1 hover:bg-neutral-400 rounded-lg" onclick="my_modal_7.showModal()" >
+                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                     <g fill="none">
+                       <path stroke="#2c4bdb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                         d="m5 16l-1 4l4-1L19.586 7.414a2 2 0 0 0 0-2.828l-.172-.172a2 2 0 0 0-2.828 0z" />
+                       <path fill="#2c4bdb" d="m5 16l-1 4l4-1L18 9l-3-3z" />
+                       <path stroke="#2c4bdb" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                         d="m15 6l3 3m-5 11h8" />
+                     </g>
+                   </svg> </button>
+                 <button class="mx-1 hover:bg-neutral-400 rounded-lg" >
+                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 512 512">
+                     <path fill="#9f0000"
+                       d="M42.7 469.3c0 23.5 19.1 42.7 42.7 42.7h341.3c23.5 0 42.7-19.1 42.7-42.7V192H42.7zm320-213.3h42.7v192h-42.7zm-128 0h42.7v192h-42.7zm-128 0h42.7v192h-42.7zm384-170.7h-128V42.7C362.7 19.1 343.5 0 320 0H192c-23.5 0-42.7 19.1-42.7 42.7v42.7h-128C9.5 85.3 0 94.9 0 106.7V128c0 11.8 9.5 21.3 21.3 21.3h469.3c11.8 0 21.3-9.5 21.3-21.3v-21.3c.1-11.8-9.4-21.4-21.2-21.4m-170.7 0H192V42.7h128z" />
+                   </svg>
+                 </button>
+               </td>
+             </tr>
+            } -->
+
+            <!-- <edit-user [currentUser]="this.currentUser()"></edit-user> -->
+
+        </tbody>
+      </table>
+      <br>
+
+    </div>
+
+
+  </div>
+
+
+</div>
+

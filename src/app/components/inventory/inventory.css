@@ -1,0 +1,25 @@
+.scroll-container {
+  overflow-x: auto; /* Adds a horizontal scrollbar if content exceeds container width */
+  overflow-y: hidden; /* Hides the vertical scrollbar */
+  white-space: nowrap; /* Prevents inner content from wrapping to a new line */
+  /* Optional: set a specific width or max-width for the container if needed */
+  width: 100%;
+}
+
+.my-pagination::ng-deep .ngx-pagination .current {
+  background: rgb(248, 249, 250);
+  border: 1px solid rgb(33, 37, 41);
+  border-radius: 20%;
+  color: rgb(33, 37, 41);
+}
+
+.my-pagination::ng-deep .ngx-pagination {
+  margin-bottom: 0;
+  padding: 0;
+  font-size: smaller;
+}
+
+.my-pagination::ng-deep .ngx-pagination :hover{
+  color:rgb(33, 37, 41);
+  border-radius: 20%;
+}

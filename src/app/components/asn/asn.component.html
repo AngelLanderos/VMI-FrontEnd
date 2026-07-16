@@ -1,0 +1,128 @@
+<!-- FILTERS & ACTIONS -->
+<div class="mb-3 grid grid-cols-2 items-center">
+
+  <div>
+    @if (userCustomers().length > 1) {
+      <select
+        class="select w-full"
+        (change)="selectedCustomer.set($any($event.target).value)">
+        <option value="">All customers</option>
+        @for (customer of userCustomers(); track customer) {
+          <option [value]="customer">{{ customer }}</option>
+        }
+      </select>
+    }
+
+    @if (isVantecUser()) {
+      <select
+        class="select w-full"
+        (change)="selectedCustomer.set($any($event.target).value)">
+        <option value="">All customers</option>
+        @for (customer of allCustomers(); track customer.customerName) {
+          <option [value]="customer.customerName">
+            {{ customer.customerName }}
+          </option>
+        }
+      </select>
+    }
+  </div>
+
+  <div class="flex justify-end gap-2">
+    <button
+      class="btn bg-green-700 text-white border-green-700 hover:bg-green-800"
+      (click)="exportData()">
+      Export data
+    </button>
+
+    <button
+      class="btn bg-red-900 text-white border-red-900 hover:bg-red-950"
+      routerLink="/dashboard/inbounds/part-numbers">
+      Part number
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+        <path fill="#fff"
+          d="M13.694 5.5h.02a.5.5 0 0 1 0 1c-1.287 0-2.282 0-3.077.064c-.796.063-1.336.187-1.734.4A4.2 4.2 0 0 0 7.12 8.839c-.21.433-.328.956-.388 1.727c-.06.777-.06 1.762-.06 3.114v.713l1.546-1.547a.5.5 0 0 1 .707.708l-2.4 2.4a.5.5 0 0 1-.724-.019l-2.172-2.4a.5.5 0 0 1 .742-.67l1.3 1.437v-.644c0-1.325 0-2.35.064-3.17c.065-.829.197-1.492.485-2.085a5.2 5.2 0 0 1 2.212-2.32c.58-.311 1.283-.449 2.126-.516c.84-.067 1.873-.067 3.136-.067m4.147 2.4a.5.5 0 0 1 .358.165l2.172 2.4a.5.5 0 0 1-.742.67l-1.3-1.437v.644c0 1.326 0 2.35-.064 3.17c-.065.829-.197 1.492-.485 2.085a5.2 5.2 0 0 1-2.212 2.32c-.58.311-1.283.449-2.126.516c-.839.067-1.873.067-3.136.067h-.02a.5.5 0 0 1 0-1c1.287 0 2.282 0 3.077-.064c.796-.063 1.336-.187 1.734-.4a4.2 4.2 0 0 0 1.784-1.875c.21-.434.327-.956.387-1.727c.06-.777.06-1.762.06-3.114v-.713l-1.546 1.547a.5.5 0 0 1-.707-.708l2.4-2.4a.5.5 0 0 1 .366-.146"
+          stroke-width="0.5" stroke="#fff" />
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#fff" d="M5 14h-.5A2.5 2.5 0 0 1 2 11.5V11h3zm4 0H6v-3h3zm4-2.5a2.5 2.5 0 0 1-2.5 2.5H10v-3h3zM5 10H2V7h3zm4 0H6V7h3zm4 0h-3V7h3zM5 6H2v-.5A2.5 2.5 0 0 1 4.5 3H5zm4 0H6V3h3zM12.37.974a1 1 0 0 1 1.338.069l1.251 1.25a1 1 0 0 1 0 1.414l-1.251 1.251a1 1 0 0 1-1.338.07l-.076-.07l-1.251-1.25a1 1 0 0 1 0-1.415l1.251-1.25z" stroke-width="0.5" stroke="#fff"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- PAGINATION -->
+@if (showPagination()) {
+  <div class="flex justify-end mb-3">
+    <div class="join">
+      <button class="join-item btn btn-sm"
+        (click)="prevPage()"
+        [disabled]="currentPage() === 1">«</button>
+
+      @for (page of [].constructor(totalPages()); let i = $index; track page) {
+        <button
+          class="join-item btn btn-sm"
+          [class.btn-active]="currentPage() === i + 1"
+          (click)="goToPage(i + 1)">
+          {{ i + 1 }}
+        </button>
+      }
+
+      <button class="join-item btn btn-sm"
+        (click)="nextPage()"
+        [disabled]="currentPage() === totalPages()">»</button>
+    </div>
+  </div>
+}
+
+<!-- LOADING -->
+@if (isLoading()) {
+  <div class="flex justify-center mt-10">
+    <span class="loading loading-dots loading-xl text-error"></span>
+  </div>
+}
+
+<!-- EMPTY -->
+@if (!isLoading() && filteredInbounds().length == 0) {
+  <div class="text-center text-2xl text-white mt-10 text-neutral-900">
+    No inbounds to show
+  </div>
+}
+<!-- CARDS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+
+  @for (inbound of pagedInbounds(); track inbound._id.InboundFolio) {
+    <div class="card bg-base-100 shadow-lg min-h-[10rem]">
+      <div class="card-body p-4 flex flex-col">
+
+        <h2 class="font-semibold">
+          Container:
+          <span class="text-blue-500 font-bold">
+            {{ inbound._id.InboundFolio }}
+          </span>
+        </h2>
+
+        <div class="text-sm">
+          {{ inbound._id.InboundDate | date:'short' }}
+        </div>
+
+        @if (isVantecUser() || userCustomers().length > 1) {
+          <div class="text-red-800 font-semibold">
+            {{ inbound._id.Customer }}
+          </div>
+          
+        }
+
+        <div class="flex-grow"></div>
+
+        <button
+          class="btn bg-[#a42a2a] text-white w-full"
+          (click)="showInboundList(
+            inbound._id.InboundFolio,
+            inbound._id.Customer,
+            false
+          )">
+          Details
+        </button>
+
+      </div>
+    </div>
+  }
+</div>

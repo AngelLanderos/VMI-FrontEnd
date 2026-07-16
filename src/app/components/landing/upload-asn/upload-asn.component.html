@@ -1,0 +1,44 @@
+<dialog id="my_modal_1" class="modal">
+  <div class="modal-box w-11/12 max-w-3xl text-center">
+    <h3 class="text-xl font-bold mb-5">
+      Update <span class="text-blue-500"></span>
+    </h3>
+
+    <form>
+
+      <div class="grid grid-cols-2">
+
+        <h3 class="text-xl font-semibold mb-5">
+          Pick a date:
+        </h3>
+
+        <input
+          type="date"
+          class="file-input w-full mb-4 "
+          multiple
+          accept=".pdf,.xlsx,.xls"
+        />
+
+      </div>
+
+      <input
+        type="file"
+        class="file-input w-full mb-4"
+        multiple
+        accept=".pdf,.xlsx,.xls"
+      />
+
+      <button
+        class="btn bg-blue-500 text-white w-full"
+      >
+        Confirm Update
+      </button>
+    </form>
+
+    <div class="modal-action">
+      <form method="dialog">
+        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+      </form>
+    </div>
+  </div>
+</dialog>

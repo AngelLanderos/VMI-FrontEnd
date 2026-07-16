@@ -1,0 +1,42 @@
+<dialog id="my_modal_7" class="modal">
+  <div class="modal-box w-4/12 max-w-3xl text-center">
+    <h3 class="text-xl font-bold mb-5">
+      Documents for <span class="text-blue-500"></span> stage
+    </h3>
+
+    <table class="table">
+      <thead >
+        <th>Document Name</th>
+        <th>Show</th>
+        <th>Download</th>
+      </thead>
+      <tbody>
+
+      @for (file of currentFiles(); track $index) {
+        <tr>
+            <td>{{file.originalName}}</td>
+            <td class="text-center cursor-pointer text-center" (click)="showFile(file)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="hover:bg-blue-200 rounded" width="30" height="30" viewBox="0 0 30 30"><g fill="none" stroke="#3b82f6" stroke-linecap="round" stroke-width="1.5"><path d="M10.584 21.25h-1.25a6 6 0 0 1-6-6v-6.5a6 6 0 0 1 6-6h6.5a6 6 0 0 1 6 6V10"/><path stroke-linejoin="round" d="m16.55 16.864l-.51 2.959a1.164 1.164 0 0 1-2.212.093l-2.789-7.882a1.164 1.164 0 0 1 1.493-1.493l8.036 2.788a1.164 1.164 0 0 1-.115 2.234l-3.113.51a1.17 1.17 0 0 0-.79.791"/></g></svg>
+            <td class="text-center cursor-pointer" (click)="downloadFile(file)" >
+              <svg xmlns="http://www.w3.org/2000/svg" class="hover:bg-blue-200 rounded" width="30" height="30" viewBox="0 0 30 30"><path fill="#3b82f6" d="m12 16l-5-5l1.4-1.45l2.6 2.6V4h2v8.15l2.6-2.6L17 11zm-6 4q-.825 0-1.412-.587T4 18v-3h2v3h12v-3h2v3q0 .825-.587 1.413T18 20z"/></svg>
+            </td>
+      }
+
+      @if (currentFiles().length === 0) {
+        <tr>
+          <td colspan="4" class="text-center py-4">No data available</td>
+        </tr>
+      }
+
+      </tbody>
+
+    </table>
+
+    <div class="modal-action">
+      <form method="dialog">
+        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+      </form>
+    </div>
+  </div>
+
+</dialog>
