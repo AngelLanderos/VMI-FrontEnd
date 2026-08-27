@@ -10,6 +10,7 @@ export interface LandingPartNumberResponse {
   SNP: number;
   boxQuantity: number;
   unitPrice: number;
+  invoice: string;
 }
 
 export interface LandingInterface {
@@ -18,9 +19,30 @@ export interface LandingInterface {
   ID: string;
   stages: [LandingStage];
   createdBy: string;
-  partNumbers: [partNumber];
+  invoices: [InvoiceInterface];
   createdAt: Date;
   updatedAt: Date;
+}
+
+interface InvoiceInterface {
+  order: string;
+  partNumbers: [partNumber];
+}
+
+interface partNumber {
+  partNumber: string;
+  equivalent: string;
+  totalParts: number;
+  SNP: number;
+  boxQuantity: number;
+  Code: number;
+  unitPrice: number;
+  ajust: [];
+  receivedQuantity: number;
+}
+
+interface PartNumberWithOrder extends partNumber {
+  order: string;
 }
 
 export interface LandingStage {
@@ -47,18 +69,6 @@ interface StageInJourneyInformation {
   stageOrder: number;
 }
 
-interface partNumber {
-  partNumber: string;
-  equivalent: string;
-  totalParts: number;
-  SNP: number;
-  boxQuantity: number;
-  Code: number;
-  unitPrice: number;
-  ajust: [];
-  receivedQuantity: number;
-}
-
 type landingType = 'Maritime' | 'Terrestrial';
 
 export interface CreateJourney {
@@ -67,10 +77,11 @@ export interface CreateJourney {
   order: string;
   landingDate: Date;
   createdBy: string;
-  partNumbers: SelectedPartNumber[];
+  invoices: Invoice[];
 }
 
 export interface SelectedPartNumber extends CatalogItems {
+  // Invoice: string;
   TotalQuantity: number;
   UnitPrice: number;
 }
@@ -80,4 +91,9 @@ export interface CatalogItems {
   Equivalent: string;
   PartNumber: string;
   SNP: number;
+}
+
+export interface Invoice {
+  order: string;
+  partNumbers: SelectedPartNumber[];
 }

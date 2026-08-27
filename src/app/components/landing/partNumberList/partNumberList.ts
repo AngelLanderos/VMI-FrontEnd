@@ -81,21 +81,27 @@ export class PartNumberList {
       if (res.isConfirmed) {
         const landing = this.currentLanding()!;
 
+        console.log(landing.invoices);
         const stage = this.getLastConfirmedStageName(landing.stages);
 
-        const dataToExport = landing.partNumbers.map((partNumber) => ({
-          ID: landing.ID,
-          LandingType: landing.landingType,
-          Customer: landing.customer,
-          CurrentStage: stage.stageName,
-          ConfirmationDate: stage.confirmationDate,
-          PartNumber: partNumber.partNumber,
-          SNP: partNumber.SNP,
-          Boxes: partNumber.boxQuantity,
-          TotalQuantity: partNumber.totalParts,
-          UnitPrice: partNumber.unitPrice,
-          Total: partNumber.totalParts * partNumber.unitPrice,
-        }));
+        const dataToExport = landing.invoices.flatMap((invoice) =>
+          invoice.partNumbers.flatMap((partNumber) => ({
+            ID: landing.ID,
+            LandingType: landing.landingType,
+            Customer: landing.customer,
+            CurrentStage: stage.stageName,
+            ConfirmationDate: stage.confirmationDate,
+            PartNumber: partNumber.partNumber,
+            SNP: partNumber.SNP,
+            Boxes: partNumber.boxQuantity,
+            TotalQuantity: partNumber.totalParts,
+            UnitPrice: partNumber.unitPrice,
+            Total: partNumber.totalParts * partNumber.unitPrice,
+            Invoice: invoice.order,
+          })),
+        );
+
+        console.log(dataToExport);
 
         if (!dataToExport.length) {
           console.warn('No data to export');

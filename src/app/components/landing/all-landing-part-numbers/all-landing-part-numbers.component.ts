@@ -23,11 +23,13 @@ export class AllLandingPartNumbers {
 
   allLandingsPartNumbers = computed(() =>
     this.landings().flatMap((landing) =>
-      landing.partNumbers.map((partNumber) => ({
-        ...partNumber,
+      landing.invoices.flatMap((invoice) =>
+        invoice.partNumbers.map((partNumber) => ({
+          ...partNumber,
         landingId: landing.ID,
         customer: landing.customer,
-      })),
+        })),
+      ),
     ),
   );
 

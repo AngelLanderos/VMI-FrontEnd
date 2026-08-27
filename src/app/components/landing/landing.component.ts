@@ -66,9 +66,15 @@ export class Landing {
   isVantecUser = computed(() => this.userCustomers().includes('VANTEC'));
   isHOVOUser = computed(() => this.userCustomers().includes('HOVO'));
   allLandingsPartNumbers = computed(() =>
-    this.landings()
-      .map((landing) => landing.partNumbers)
-      .flat(),
+    this.landings().flatMap((landing) =>
+      landing.invoices.flatMap((invoice) =>
+        invoice.partNumbers.map((partNumber) => ({
+          ...partNumber,
+          order: invoice.order,
+          landingID: landing.ID,
+        })),
+      ),
+    ),
   );
   // isVantecUser = signal<boolean>(false);
 
@@ -210,11 +216,11 @@ export class Landing {
     }).then((res) => {
       if (res.isConfirmed) {
         const result = landings.flatMap((landing) => {
-          if (!landing.partNumbers?.length) return [];
+          if (!landing.invoices?.length) return [];
 
           const stage = this.getLastConfirmedStageName(landing.stages);
 
-          return landing.partNumbers.map((pn) => ({
+          return this.allLandingsPartNumbers().map((pn) => ({
             ID: landing.ID,
             LandingType: landing.landingType,
             Customer: landing.customer,

@@ -65,8 +65,7 @@
 
       </fieldset>
 
-      <div class="grid grid-cols-5 gap-3 ">
-
+      <!-- <div class="grid grid-cols-5 gap-3 ">
         <fieldset class="fieldset mb-3 col-span-2">
           <legend class="fieldset-legend">Part Number</legend>
 
@@ -82,12 +81,10 @@
 
         </fieldset>
 
-
         <fieldset class="fieldset mb-3">
           <legend class="fieldset-legend">Total quantity</legend>
           <input class="input w-full" type="number" formControlName="totalQuantity" min="1"/>
           @if (f.landingType.touched && f.landingType.invalid) {
-          <!-- <p class="text-red-600 mt-1">Select a landing type</p> -->
           }
         </fieldset>
 
@@ -95,31 +92,34 @@
           <legend class="fieldset-legend">Unit Price</legend>
           <input class="input w-full" type="number" formControlName="unitPrice" min=".1"/>
           @if (f.landingType.touched && f.landingType.invalid) {
-          <!-- <p class="text-red-600 mt-1">Select a landing type</p> -->
           }
         </fieldset>
 
         <button class="btn bg-[#a42a2a] text-white mt-8" (click)="addPartNumber(f.totalQuantity.value!, f.unitPrice.value!)"  [disabled]="!selectedPartNumber() || f.totalQuantity.invalid || f.unitPrice.invalid">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="#fff" fill-rule="evenodd" clip-rule="evenodd" stroke-width="0.5" stroke="#fff"><path d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12m10-8a8 8 0 1 0 0 16a8 8 0 0 0 0-16"/><path d="M13 7a1 1 0 1 0-2 0v4H7a1 1 0 1 0 0 2h4v4a1 1 0 1 0 2 0v-4h4a1 1 0 1 0 0-2h-4z"/></g></svg>          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#fff" d="M5 14h-.5A2.5 2.5 0 0 1 2 11.5V11h3zm4 0H6v-3h3zm4-2.5a2.5 2.5 0 0 1-2.5 2.5H10v-3h3zM5 10H2V7h3zm4 0H6V7h3zm4 0h-3V7h3zM5 6H2v-.5A2.5 2.5 0 0 1 4.5 3H5zm4 0H6V3h3zM12.37.974a1 1 0 0 1 1.338.069l1.251 1.25a1 1 0 0 1 0 1.414l-1.251 1.251a1 1 0 0 1-1.338.07l-.076-.07l-1.251-1.25a1 1 0 0 1 0-1.415l1.251-1.25z" stroke-width="0.5" stroke="#fff"/></svg>
         </button>
+      </div> -->
 
-      </div>
+        <button type="submit" class="btn w-full h-10 bg-blue-500 border-blue-500 hover:bg-blue-600 hover:border-blue-600 text-white flex-1"
+          onclick="my_modal_8.showModal()" [disabled]="this.selectedCustomer() == ''">Add new invoice</button>
 
-      @if (partNumberList().length > 0) {
-      <table class="table table-xs ">
+      @if (invoices().length !== 0) {
+        <p class="py-4 text-xl font-bold">Invoices</p>
+      }
+
+      @if (invoices().length !== 0) {
+        <table class="table table-xs ">
         <thead class="text-center">
-          <th>Part Number</th>
-          <th>Total Quantity</th>
-          <th>Unit Price</th>
+          <th>Invoice</th>
+          <th>Part numbers quantity</th>
           <th>Delete</th>
         </thead>
         <tbody>
-          @for (partNumber of partNumberList(); track $index) {
+          @for (invoice of invoices(); track $index) {
           <tr class="text-center">
-            <td>{{partNumber.PartNumber}}</td>
-            <td>{{partNumber.TotalQuantity}}</td>
-            <td>{{ partNumber.UnitPrice | currency }}</td>
-            <td><button class="hover:bg-neutral-400 rounded-lg" (click)="deletePartNumber(partNumber.PartNumber)">
+            <td>{{invoice.order}}</td>
+            <td>{{invoice.partNumbers.length}}</td>
+            <td><button class="hover:bg-neutral-400 rounded-lg" (click)="deleteInvoice(invoice.order)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
                   <path fill="#a42a2a"
                     d="M7 21q-.825 0-1.412-.587T5 19V6q-.425 0-.712-.288T4 5t.288-.712T5 4h4q0-.425.288-.712T10 3h4q.425 0 .713.288T15 4h4q.425 0 .713.288T20 5t-.288.713T19 6v13q0 .825-.587 1.413T17 21zm3-4q.425 0 .713-.288T11 16V9q0-.425-.288-.712T10 8t-.712.288T9 9v7q0 .425.288.713T10 17m4 0q.425 0 .713-.288T15 16V9q0-.425-.288-.712T14 8t-.712.288T13 9v7q0 .425.288.713T14 17"
@@ -134,9 +134,12 @@
       <div class="modal-action">
         <button type="button" class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
         <button type="submit" class="btn bg-[#a42a2a] text-white w-full"
-          [disabled]="landingForm.invalid || partNumberList().length === 0" (click)="createLanding()">Create
+          [disabled]="landingForm.invalid || invoices().length === 0" (click)="createLanding()">Create
           journey</button>
       </div>
     </form>
   </div>
 </dialog>
+
+<new-invoice [selectedCustomer]="this.selectedCustomer()" (invoiceFinished)="addInvoice($event)"></new-invoice>
+

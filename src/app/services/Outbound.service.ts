@@ -27,6 +27,9 @@ export class OutboundService {
     'TSP ELECTRONICS',
     // 'DONALDSON',
     'HOVO',
+    'AHLSTROM',
+    'WONDER',
+    //WONDER: COMPANY
   ];
 
   getOutbounds(customers: string[], VMIToken: string): Observable<any> {

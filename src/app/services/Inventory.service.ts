@@ -27,6 +27,8 @@ export class InventoryService {
     'TSP ELECTRONICS',
     'DONALDSON',
     'HOVO',
+    'AHLSTROM',
+    'WONDER'
   ];
 
   getGeneralInventory(

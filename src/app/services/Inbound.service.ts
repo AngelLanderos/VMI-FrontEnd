@@ -27,6 +27,8 @@ export class InboundService {
     'TSP ELECTRONICS',
     'DONALDSON',
     'HOVO',
+    'AHLSTROM',
+    'WONDER',
   ];
 
   private http = inject(HttpClient);

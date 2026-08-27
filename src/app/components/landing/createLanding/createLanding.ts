@@ -10,6 +10,7 @@ import { FileInputControlComponent } from '../../../shared/file-input-control/fi
 import { CatalogItems, CustomerResponse } from '../../../interface/Interfaces';
 import {
   CreateJourney,
+  Invoice,
   PartNumberInfo,
   SelectedPartNumber,
 } from '../../../interface/landing.interface';
@@ -20,10 +21,16 @@ import { CustomerService } from '../../../services/Customer.service';
 import { CatalogService } from '../../../services/Catalog.service';
 import { UserStoreService } from '../../../services/user-store.service';
 import { CurrencyPipe } from '@angular/common';
+import { NewInvoice } from '../new-invoice/new-invoice';
 
 @Component({
   selector: 'create-landing',
-  imports: [ReactiveFormsModule, FileInputControlComponent, CurrencyPipe],
+  imports: [
+    ReactiveFormsModule,
+    FileInputControlComponent,
+    CurrencyPipe,
+    NewInvoice,
+  ],
   templateUrl: './createLanding.html',
 })
 export class CreateLanding {
@@ -41,6 +48,7 @@ export class CreateLanding {
   customerCatalog = signal<CatalogItems[]>([]);
   selectedPartNumber = signal<CatalogItems | null>(null);
   currentUser = computed(() => this.userStore.user()?.username);
+  invoices = signal<Invoice[]>([]);
   VMIToken = signal<string>('');
 
   landingForm = this.fb.group({
@@ -139,7 +147,7 @@ export class CreateLanding {
       order: this.landingForm.controls['order'].value!,
       landingDate: this.landingForm.controls['landingDate'].value!,
       createdBy: this.currentUser()!,
-      partNumbers: this.partNumberList(),
+      invoices: this.invoices(),
     };
 
     const formData = new FormData();
@@ -174,11 +182,13 @@ export class CreateLanding {
             timer: 1500,
             showConfirmButton: false,
             target: document.getElementById('my_modal_2'),
+          }).then((res) => {
+            if (res.dismiss || res.isDismissed || res.isDenied) {
+              this.landingForm.reset();
+              this.partNumberList.set([]);
+              window.location.reload();
+            }
           });
-
-          this.landingForm.reset();
-          this.partNumberList.set([]);
-          window.location.reload();
         },
         error: (error) => {
           Swal.fire({
@@ -251,11 +261,9 @@ export class CreateLanding {
     this.selectedPartNumber.set(part ?? null);
   }
 
-  deletePartNumber(partNumber: string) {
-    this.partNumberList.update((partList) =>
-      partList.filter(
-        (partNumberList) => partNumberList.PartNumber !== partNumber,
-      ),
+  deleteInvoice(order: string) {
+    this.invoices.update((invoices) =>
+      invoices.filter((invoices) => invoices.order !== order),
     );
   }
 
@@ -278,5 +286,9 @@ export class CreateLanding {
           this.customerCatalog.set([]);
         },
       });
+  }
+
+  addInvoice(invoice: Invoice) {
+    this.invoices.update((list) => [...list, invoice]);
   }
 }
